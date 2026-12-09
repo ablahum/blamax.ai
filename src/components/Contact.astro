@@ -1,0 +1,124 @@
+---
+import type { Dict } from '../i18n/en';
+import { WA_NUMBER } from '../config';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="contact" class="relative isolate scroll-mt-20 border-t-2" style="border-color: var(--grid-line)">
+  <div class="relative mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
+      <div class="md:self-center">
+        {/* Rule stops at the column edge, leaving the grid gap before the form card */}
+        <p class="kicker reveal">{t.contact.label}</p>
+        <h2 class="display reveal mt-5 text-[clamp(2.2rem,5.5vw,4rem)]">{t.contact.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+        <p class="reveal muted mt-4 max-w-md leading-relaxed">{t.contact.sub}</p>
+      </div>
+
+      <form id="wa-form" class="card reveal p-6" novalidate>
+        <!-- grid-cols-1 = minmax(0,1fr): the auto track would otherwise size to the
+             min-content of the nowrap dropdown summary, blowing past the card/screen -->
+        <div class="grid grid-cols-1 gap-4">
+          <label class="block text-sm font-semibold">
+            {t.contact.fields.name}
+            <input name="name" required class="frame mt-1 w-full px-3 py-2" autocomplete="name" />
+          </label>
+          <label class="block text-sm font-semibold">
+            {t.contact.fields.business}
+            <input name="business" required class="frame mt-1 w-full px-3 py-2" autocomplete="organization" />
+          </label>
+          <div class="block text-sm font-semibold">
+            {t.contact.fields.need}
+            <details class="dd frame mt-1" data-dd>
+              <summary class="dd-sum"><span>{t.contact.fields.needPlaceholder}</span></summary>
+              {/* Options come straight from the services section, so they can never drift.
+                  Checkboxes named "need" land in FormData; the submit script joins them. */}
+              <div class="dd-list" role="group" aria-label={t.contact.fields.need}>
+                {t.services.pillars.map((p) => (
+                  <div class="dd-group">
+                    <p class="dd-head">{p.name}</p>
+                    {p.items.map((item) => (
+                      <label class="dd-opt">
+                        <input type="checkbox" name="need" value={item} />
+                        {item}
+                      </label>
+                    ))}
+                  </div>
+                ))}
+                <label class="dd-opt">
+                  <input type="checkbox" name="need" value={t.contact.fields.notSure} />
+                  {t.contact.fields.notSure}
+                </label>
+              </div>
+            </details>
+          </div>
+          <label class="block text-sm font-semibold">
+            {t.contact.fields.message}
+            <textarea name="message" rows="3" class="frame mt-1 w-full px-3 py-2"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary justify-center text-lg">
+            {t.contact.submit} <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ waNumber: WA_NUMBER, waHi: t.wa.contact, fName: t.contact.fields.name, fBiz: t.contact.fields.business, fNeed: t.contact.fields.need, fNeedPh: t.contact.fields.needPlaceholder }}>
+  const form = document.getElementById('wa-form');
+
+  // Custom multi-select dropdown: the summary lists every checked service.
+  // The panel stays open while picking; outside click / Escape closes it.
+  const dd = form?.querySelector('.dd');
+  if (dd) {
+    const sum = dd.querySelector('.dd-sum');
+    const syncSum = () => {
+      const picked = [...dd.querySelectorAll('input[name="need"]:checked')];
+      sum.firstElementChild.textContent = picked.length
+        ? picked.map((c) => c.value).join(', ')
+        : fNeedPh;
+    };
+    dd.addEventListener('change', (e) => {
+      if (e.target.name !== 'need') return;
+      // "Not sure yet" sits outside the .dd-group sections and is mutually
+      // exclusive with the concrete services
+      if (e.target.checked) {
+        const isUnsure = !e.target.closest('.dd-group');
+        dd.querySelectorAll('input[name="need"]').forEach((c) => {
+          if (c !== e.target && c.checked && !!c.closest('.dd-group') === isUnsure) c.checked = false;
+        });
+      }
+      syncSum();
+    });
+    document.addEventListener('click', (e) => {
+      if (dd.open && !dd.contains(e.target)) dd.open = false;
+    });
+    dd.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dd.open) {
+        dd.open = false;
+        sum.focus();
+      }
+    });
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const need = data.getAll('need').join(', ') || '-';
+    const lines = [
+      waHi,
+      '',
+      `${fName}: ${data.get('name') ?? '-'}`,
+      `${fBiz}: ${data.get('business') ?? '-'}`,
+      `${fNeed}: ${need}`,
+    ];
+    const extra = String(data.get('message') ?? '').trim();
+    if (extra) lines.push('', extra);
+    window.location.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+  });
+</script>

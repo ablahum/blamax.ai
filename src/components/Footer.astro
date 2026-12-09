@@ -1,0 +1,76 @@
+---
+import type { Dict } from '../i18n/en';
+import type { Locale } from '../i18n';
+import LangFlag from './LangFlag.astro';
+
+interface Props {
+  locale: Locale;
+  t: Dict;
+  langLabel: string;
+  langHref: string;
+}
+
+const { locale, t, langLabel, langHref } = Astro.props;
+const year = new Date().getFullYear();
+// Decorative barcode: hand-picked [x, width] bar pattern (purely ornamental)
+const barcodeBars = [
+  [0, 3], [5, 1], [8, 2], [12, 1], [15, 3], [20, 1], [23, 2], [27, 1],
+  [30, 3], [35, 2], [39, 1], [42, 3], [47, 1], [50, 2], [54, 1], [57, 3],
+  [62, 2], [66, 1], [69, 3],
+];
+---
+
+<!-- Lives inside the page-level .relative.isolate wrapper that also hosts Contact,
+     so one continuous mesh canvas runs behind both sections. role="contentinfo"
+     keeps the page-footer landmark even though the footer now sits inside <main>. -->
+<footer class="glass" role="contentinfo">
+  <div class="mx-auto max-w-6xl px-4 py-6">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <p class="display text-2xl">
+          bla<span style="color: var(--accent)">Max</span>.ai
+        </p>
+        <p class="muted mt-1 text-sm">{t.footer.tagline}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 md:justify-end">
+        <nav class="flex flex-wrap items-center gap-2" aria-label="Footer">
+          <a href="#services" class="btn btn-sm">{t.nav.services}</a>
+          <a href="#products" class="btn btn-sm">{t.nav.products}</a>
+          <a href="#ai" class="btn btn-sm">{t.nav.ai}</a>
+          <a href="#work" class="btn btn-sm">{t.nav.work}</a>
+          <a href="#about" class="btn btn-sm">{t.nav.about}</a>
+          <a href="#contact" class="btn btn-sm">{t.nav.contact}</a>
+        </nav>
+        <button
+          type="button"
+          data-theme-toggle
+          class="btn btn-primary btn-icon flex h-9 w-9 items-center justify-center"
+          aria-label={t.nav.theme}
+          title={t.nav.theme}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path>
+          </svg>
+        </button>
+        <a
+          href={langHref}
+          class="btn btn-primary btn-icon flex h-9 w-9 items-center justify-center"
+          aria-label={langLabel}
+          title={langLabel}
+        >
+          <LangFlag locale={locale} />
+        </a>
+      </div>
+    </div>
+    <div class="mt-6 flex items-center justify-between gap-6 border-t-2 pt-4" style="border-color: var(--rule)">
+      <p class="muted mono text-xs">© {year} blaMax.ai — {t.footer.rights}</p>
+      <div class="flex items-center gap-3">
+        <span class="mono text-xs font-bold" style="color: var(--ink)" aria-hidden="true">ID/EN</span>
+        <svg width="72" height="20" viewBox="0 0 72 20" aria-hidden="true" style="color: var(--ink)">
+          {barcodeBars.map(([x, w]) => <rect x={x} y="0" width={w} height="20" fill="currentColor" />)}
+        </svg>
+      </div>
+    </div>
+  </div>
+  </footer>

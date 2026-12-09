@@ -1,0 +1,439 @@
+---
+import type { Dict } from '../i18n/en';
+import { N8N_CHAT_URL } from '../config';
+
+interface Props {
+  locale: 'en' | 'id';
+  chat: Dict['chat'];
+  /** Opening timeline replayed on first open — same messages as the hero chat demo. */
+  opening: readonly string[];
+  /** Prebuilt wa.me fallback link (config.ts waLink) shown when n8n is unreachable. */
+  waFallback: string;
+}
+
+const { locale, chat, opening, waFallback } = Astro.props;
+---
+
+<div id="chatbot" class="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 print:hidden chat-hide">
+  <section
+    id="chat-panel"
+    class="glass relative overflow-hidden"
+    role="dialog"
+    aria-label={chat.title}
+    style="width: min(24rem, calc(100vw - 2rem)); height: min(34rem, calc(100dvh - 7rem));"
+  >
+    <header class="flex items-center justify-between gap-2 px-4 py-3" style="border-bottom: 1px solid var(--shadow-soft)">
+      <div class="min-w-0">
+        <p class="mono truncate text-xs font-bold uppercase tracking-widest" style="color: var(--accent)">{chat.title}</p>
+      </div>
+      <button type="button" class="btn btn-sm flex-none" data-chat-close aria-label={chat.close}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </header>
+    <div id="chat-log" class="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-3" aria-live="polite"></div>
+    <form id="chat-form" class="flex gap-2 p-3" style="border-top: 1px solid var(--shadow-soft)">
+      <input
+        id="chat-input"
+        type="text"
+        class="frame min-w-0 flex-1 px-3 py-2 text-base"
+        placeholder={chat.placeholder}
+        autocomplete="off"
+        maxlength="1000"
+      />
+      <button type="submit" class="btn btn-primary btn-sm flex-none" aria-label={chat.send} data-chat-send>
+        <span aria-hidden="true">→</span>
+      </button>
+    </form>
+  </section>
+
+  <button
+    type="button"
+    id="chat-fab"
+    class="btn btn-primary"
+    aria-expanded="false"
+    aria-controls="chat-panel"
+    aria-label={chat.open}
+  >
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  </button>
+</div>
+
+<!-- is:global: chat bubbles are created from the script below, so Astro's
+     scoped selector (astro-xxxx class) would never match them. Everything is
+     namespaced under #chatbot instead. -->
+<style is:global>
+  /* Floating chat starts hidden (the hero chat card has its own demo); the
+     script reveals it once that card scrolls above the viewport. */
+  #chatbot {
+    transition:
+      opacity 0.25s ease,
+      translate 0.25s ease,
+      visibility 0s;
+  }
+  #chatbot.chat-hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    translate: 0 0.75rem;
+    /* Delay visibility only when hiding, so the fade-out still plays; on
+       reveal it flips instantly — the scroll handoff focuses the input in the
+       same task as the class change, and a visibility transition would leave
+       it focusable only after 0.25s. */
+    transition:
+      opacity 0.25s ease,
+      translate 0.25s ease,
+      visibility 0s 0.25s;
+  }
+
+  /* Glass-on-frame dialog: same recipe as the Contact .dd-list (glass face over
+     a 2px brutalist frame with a hard offset shadow). .glass supplies the frost,
+     tint and rim; this adds the frame. The hero card is the solid-card variant. */
+  /* Same card recipe as #hero-chat (.chat-card): 1px --card-edge ring + hard
+     block shadow over the .glass face, no frame border. */
+  #chat-panel {
+    display: none;
+    flex-direction: column;
+    border-radius: var(--radius);
+    box-shadow:
+      inset 0 0 0 1px var(--card-edge),
+      5px 5px 0 0 var(--shadow-soft);
+  }
+  /* Panel is a surface, not a chip: no hover veil, no press-scale (same as
+     #hero-chat) — only the message input carries the press-in. */
+  #chat-panel::before {
+    content: none;
+  }
+  #chat-panel:active {
+    transform: none;
+  }
+  #chatbot.chat-open #chat-panel {
+    display: flex;
+    animation: chat-pop 0.18s ease;
+  }
+
+  /* FAB: solid .btn.btn-primary like the "WhatsApp us" CTAs, only round */
+  #chat-fab {
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    border-radius: 999px;
+    justify-content: center;
+  }
+  /* Attention pop when the scroll reveals the FAB (handoff to the panel keeps
+     its own open animation instead). Delay lets the wrapper fade finish first;
+     `both` keeps the button invisible during that delay. */
+  #chat-fab.chat-attn {
+    animation: fab-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+  }
+  @keyframes fab-pop {
+    0% {
+      scale: 0.4;
+      opacity: 0;
+    }
+    60% {
+      scale: 1.1;
+      opacity: 1;
+    }
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+
+  #chat-log .chat-msg {
+    max-width: 85%;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  /* Bot bubble: same solid chip as the hero card (.chat-bot) — neutral face,
+     thin neutral edge, no glass of its own */
+  #chat-log .chat-msg--bot {
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    background: var(--bubble-bot);
+    border: 1px solid var(--bubble-bot-edge);
+  }
+  #chat-log .chat-msg--user {
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  #chat-log .chat-msg--error a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  #chat-log .chat-typing {
+    align-self: flex-start;
+    display: flex;
+    gap: 4px;
+    padding: 0.7rem 0.8rem;
+    border-radius: var(--radius);
+    background: var(--bubble-bot);
+    border: 1px solid var(--bubble-bot-edge);
+  }
+  #chat-log .chat-typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--muted);
+    animation: chat-dot 1s infinite;
+  }
+  #chat-log .chat-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  #chat-log .chat-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes chat-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes chat-dot {
+    0%,
+    60%,
+    100% {
+      transform: none;
+    }
+    30% {
+      transform: translateY(-4px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #chatbot {
+      transition: none;
+    }
+    #chat-fab.chat-attn,
+    #chatbot.chat-open #chat-panel,
+    #chat-log .chat-typing i {
+      animation: none;
+    }
+  }
+</style>
+
+<script define:vars={{ webhook: N8N_CHAT_URL, locale, chat, openingProp: opening, waFallback }}>
+  const root = document.getElementById('chatbot');
+  const panel = document.getElementById('chat-panel');
+  const fab = document.getElementById('chat-fab');
+  const log = document.getElementById('chat-log');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('chat-input');
+  if (root && panel && fab && log && form && input) {
+    let sessionId;
+    try {
+      sessionId = sessionStorage.getItem('chat-session');
+      if (!sessionId) {
+        sessionId = crypto.randomUUID();
+        sessionStorage.setItem('chat-session', sessionId);
+      }
+    } catch {
+      sessionId = 'anon-' + Math.random().toString(36).slice(2);
+    }
+
+    let opened = false;
+
+    const scroll = () => {
+      log.scrollTop = log.scrollHeight;
+    };
+
+    const bubble = (role, text) => {
+      const el = document.createElement('div');
+      el.className = 'chat-msg chat-msg--' + role;
+      el.textContent = text;
+      log.appendChild(el);
+      return el;
+    };
+
+    const linkBubble = (text, href, label) => {
+      const el = document.createElement('div');
+      el.className = 'chat-msg chat-msg--error chat-msg--bot';
+      el.textContent = text + ' ';
+      const a = document.createElement('a');
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = label;
+      el.appendChild(a);
+      log.appendChild(el);
+      scroll();
+    };
+
+    const showTyping = () => {
+      const el = document.createElement('div');
+      el.className = 'chat-typing';
+      el.setAttribute('aria-label', chat.typing);
+      el.innerHTML = '<i></i><i></i><i></i>';
+      log.appendChild(el);
+      scroll();
+      return el;
+    };
+
+    // Shared conversation thread, in memory only: the hero card writes the same
+    // log, so one session carries between the hero card and this panel on this
+    // page. Nothing is persisted — a refresh starts empty. Entries:
+    // { r: 'u' | 'b', t, h?: href, l?: link label } (h/l = WhatsApp handoff).
+    const thread = (window.__chatLog ||= []);
+    const readLog = () => thread;
+    let rendered = 0;
+    const pushLog = (entry) => {
+      thread.push(entry);
+      rendered++;
+      window.dispatchEvent(new Event('chat-log'));
+    };
+    // Mirror entries written elsewhere (hero card) into this panel.
+    const sync = () => {
+      const saved = readLog();
+      while (rendered < saved.length) {
+        const e = saved[rendered++];
+        if (e.r === 'u') bubble('user', e.t);
+        else if (e.h) linkBubble(e.t, e.h, e.l);
+        else bubble('bot', e.t);
+      }
+      scroll();
+    };
+    window.addEventListener('chat-log', sync);
+
+    // The hero card's per-load opening (visitor question, answer, closer). The
+    // panel shows it as existing history, never as a fresh replay, so taking
+    // over from the hero card feels like one continuous session.
+    const opening = window.__chatOpening || openingProp;
+    let openingIdx = 0;
+    // Roles alternate by parity, but the closer is always the bot's last reply —
+    // the hero demo thread is [user, bot, bot], not strictly alternating.
+    const isBotIdx = (i) => i % 2 === 1 || i === opening.length - 1;
+    const flushOpening = () => {
+      while (openingIdx < opening.length) {
+        bubble(isBotIdx(openingIdx) ? 'bot' : 'user', opening[openingIdx]);
+        openingIdx++;
+      }
+    };
+
+    const setOpen = (open) => {
+      root.classList.toggle('chat-open', open);
+      fab.setAttribute('aria-expanded', String(open));
+      fab.setAttribute('aria-label', open ? chat.close : chat.open);
+      if (open && !opened) {
+        opened = true;
+        sync();
+        if (!rendered) {
+          // No shared thread yet: the hero card already showed this opening on
+          // screen. Record it and render it as history (no step/typing replay),
+          // so the panel continues the session instead of restarting it.
+          opening.forEach((text, i) => pushLog({ r: isBotIdx(i) ? 'b' : 'u', t: text }));
+          flushOpening();
+        }
+      }
+      if (open) {
+        // Force a style recalc before focusing: chat-open (display:none→flex)
+        // and chat-hide (visibility:hidden→visible) were just toggled in this
+        // task, and focus() against the stale style is a silent no-op.
+        void getComputedStyle(panel).display;
+        input.focus();
+      } else fab.focus();
+    };
+
+    fab.addEventListener('click', () => setOpen(!root.classList.contains('chat-open')));
+    panel.querySelector('[data-chat-close]').addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('chat-open')) setOpen(false);
+    });
+    fab.addEventListener('animationend', (e) => {
+      if (e.animationName === 'fab-pop') fab.classList.remove('chat-attn');
+    });
+
+    // The hero card carries its own chat demo — keep the floating chat out of
+    // sight until that card has scrolled above the viewport (not the whole hero
+    // section). Scrolling past while the hero input is focused hands the typing
+    // over: the panel opens itself and inherits the draft and the caret. Without
+    // focus, the scroll just reveals the FAB. pointer:fine only — on touch an
+    // auto-focus would pop the keyboard mid-scroll.
+    // A rect check on scroll instead of IntersectionObserver: a jump past the
+    // card may never cross the intersection boundary, leaving the FAB stuck.
+    const heroChat = document.getElementById('hero-chat');
+    const heroInput = document.querySelector('#hero-chat input');
+    let passed = false;
+    const checkHero = () => {
+      const next = heroChat.getBoundingClientRect().bottom < 0;
+      root.classList.toggle('chat-hide', !next);
+      if (next === passed) return;
+      passed = next;
+      if (!next) return;
+      const handoff =
+        heroInput &&
+        document.activeElement === heroInput &&
+        matchMedia('(pointer: fine)').matches;
+      if (handoff) {
+        const draft = heroInput.value;
+        heroInput.value = '';
+        input.value = draft;
+        setOpen(true);
+      } else {
+        // Plain reveal (hero input not focused): pop the FAB so it is noticed
+        fab.classList.remove('chat-attn');
+        void fab.offsetWidth; // restart the animation on back-to-back reveals
+        fab.classList.add('chat-attn');
+      }
+    };
+    if (heroChat) {
+      checkHero();
+      addEventListener('scroll', checkHero, { passive: true });
+      addEventListener('resize', checkHero, { passive: true });
+    } else {
+      root.classList.remove('chat-hide');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message || form.dataset.busy) return;
+      input.value = '';
+      bubble('user', message);
+      pushLog({ r: 'u', t: message });
+
+      const typing = showTyping();
+
+      form.dataset.busy = '1';
+      form.querySelector('[data-chat-send]').disabled = true;
+      try {
+        // n8n Chat Trigger / Webhook: accept the common reply field names.
+        const res = await fetch(webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, sessionId, locale }),
+          signal: AbortSignal.timeout(60000),
+        });
+        const data = await res.json();
+        const reply = data.reply ?? data.output ?? data.text;
+        if (typeof reply !== 'string' || !reply.trim()) throw new Error('empty reply');
+        bubble('bot', reply);
+        pushLog({ r: 'b', t: reply });
+        scroll();
+      } catch {
+        linkBubble(chat.error, waFallback, chat.errorCta);
+        pushLog({ r: 'b', t: chat.error, h: waFallback, l: chat.errorCta });
+      } finally {
+        typing.remove();
+        delete form.dataset.busy;
+        form.querySelector('[data-chat-send]').disabled = false;
+        input.focus();
+      }
+    });
+  }
+</script>

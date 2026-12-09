@@ -1,0 +1,300 @@
+---
+// Neural backdrop, canvas 2D, no dependencies.
+// variant="sphere": fibonacci sphere with manual 3D projection (Hero)
+// variant="mesh":   flat drifting dot network filling its section (Contact)
+interface Props {
+  variant?: 'sphere' | 'mesh';
+}
+const { variant = 'sphere' } = Astro.props;
+---
+
+<div class="neural" aria-hidden="true"><canvas data-neural data-mode={variant}></canvas></div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Theme-aware color, re-read when data-theme flips
+  let accent = '#5b7cff';
+  const readTheme = () => {
+    accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || accent;
+  };
+  readTheme();
+  new MutationObserver(readTheme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+
+  const init = (canvas: HTMLCanvasElement) => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const mesh = canvas.dataset.mode === 'mesh';
+
+    // Cursor over the whole window → rotation/parallax target, lerped in the loop
+    let tx = 0;
+    let ty = 0;
+    if (!reduce) {
+      addEventListener(
+        'pointermove',
+        (e) => {
+          const r = canvas.getBoundingClientRect();
+          tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+          ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+        },
+        { passive: true },
+      );
+    }
+
+    // Size the backing store to the box * devicePixelRatio (capped at 2)
+    let w = 0;
+    let h = 0;
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const ow = w;
+      const oh = h;
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (mesh && ow > 0) for (const p of mpts) { p[0] *= w / ow; p[1] *= h / oh; }
+    };
+
+    // ---- sphere: nodes on a fibonacci sphere; each node links to its 3 nearest neighbours
+    const SN = matchMedia('(max-width: 640px)').matches ? 48 : 90;
+    const GA = Math.PI * (3 - Math.sqrt(5));
+    const unit: [number, number, number][] = [];
+    const sEdges: [number, number][] = [];
+    if (!mesh) {
+      for (let i = 0; i < SN; i++) {
+        const y = 1 - (i / (SN - 1)) * 2;
+        const r = Math.sqrt(1 - y * y);
+        const th = GA * i;
+        unit.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+      }
+      const seen = new Set<string>();
+      for (let i = 0; i < SN; i++) {
+        const near: [number, number][] = [];
+        for (let j = 0; j < SN; j++) {
+          if (j === i) continue;
+          const dx = unit[i][0] - unit[j][0];
+          const dy = unit[i][1] - unit[j][1];
+          const dz = unit[i][2] - unit[j][2];
+          near.push([dx * dx + dy * dy + dz * dz, j]);
+        }
+        near.sort((a, b) => a[0] - b[0]);
+        for (let k = 0; k < 3; k++) {
+          const j = near[k][1];
+          const key = i < j ? `${i}:${j}` : `${j}:${i}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            sEdges.push([i, j]);
+          }
+        }
+      }
+    }
+
+    // ---- mesh: random points drifting across the whole section, no spherical shape
+    const mpts: [number, number][] = [];
+    const mvel: [number, number][] = [];
+    const mEdges: [number, number][] = [];
+    const seedMesh = () => {
+      if (mpts.length || w === 0) return;
+      const n = Math.max(36, Math.min(110, Math.round((w * h) / 16000)));
+      for (let i = 0; i < n; i++) {
+        mpts.push([Math.random() * w, Math.random() * h]);
+        mvel.push([(Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4]);
+      }
+    };
+    // rebuilt each frame: connect each point to its 3 nearest neighbours within reach
+    const buildMeshEdges = (maxD: number) => {
+      mEdges.length = 0;
+      const n = mpts.length;
+      const maxD2 = maxD * maxD;
+      const seen = new Set<number>();
+      for (let i = 0; i < n; i++) {
+        const near: [number, number][] = [];
+        for (let j = 0; j < n; j++) {
+          if (j === i) continue;
+          const dx = mpts[i][0] - mpts[j][0];
+          const dy = mpts[i][1] - mpts[j][1];
+          const d2 = dx * dx + dy * dy;
+          if (d2 < maxD2) near.push([d2, j]);
+        }
+        near.sort((a, b) => a[0] - b[0]);
+        for (let k = 0; k < 3 && k < near.length; k++) {
+          const j = near[k][1];
+          const key = i < j ? i * n + j : j * n + i;
+          if (!seen.has(key)) {
+            seen.add(key);
+            mEdges.push([i, j]);
+          }
+        }
+      }
+    };
+
+    const px = new Float32Array(mesh ? 0 : SN);
+    const py = new Float32Array(mesh ? 0 : SN);
+    const pa = new Float32Array(mesh ? 0 : SN); // depth: 0 far … 1 near
+
+    function drawSphere(yaw: number, pitch: number) {
+      ctx!.clearRect(0, 0, w, h);
+      const R = Math.min(w, h) * 0.34;
+      const cx = w / 2;
+      const cy = h / 2;
+      const ca = Math.cos(yaw);
+      const sa = Math.sin(yaw);
+      const cb = Math.cos(pitch);
+      const sb = Math.sin(pitch);
+      for (let i = 0; i < SN; i++) {
+        const [x, y, z] = unit[i];
+        const x1 = x * ca + z * sa;
+        const z1 = z * ca - x * sa;
+        const y2 = y * cb - z1 * sb;
+        const z2 = y * sb + z1 * cb;
+        const s = 2.4 / (2.4 + z2);
+        px[i] = cx + x1 * R * s;
+        py[i] = cy + y2 * R * s;
+        pa[i] = (s - 0.706) / 1.008;
+      }
+      ctx!.lineWidth = 1;
+      ctx!.strokeStyle = accent;
+      for (const [i, j] of sEdges) {
+        ctx!.globalAlpha = 0.06 + ((pa[i] + pa[j]) / 2) * 0.22;
+        ctx!.beginPath();
+        ctx!.moveTo(px[i], py[i]);
+        ctx!.lineTo(px[j], py[j]);
+        ctx!.stroke();
+      }
+      ctx!.fillStyle = accent;
+      for (let i = 0; i < SN; i++) {
+        ctx!.globalAlpha = 0.25 + pa[i] * 0.7;
+        ctx!.beginPath();
+        ctx!.arc(px[i], py[i], 1 + pa[i] * 1.8, 0, 6.2832);
+        ctx!.fill();
+      }
+    }
+
+    function drawMesh(ox: number, oy: number, animate: boolean) {
+      ctx!.clearRect(0, 0, w, h);
+      if (animate) {
+        for (let i = 0; i < mpts.length; i++) {
+          const p = mpts[i];
+          const v = mvel[i];
+          p[0] += v[0];
+          p[1] += v[1];
+          // wrap around the edges
+          if (p[0] < -20) p[0] = w + 20;
+          if (p[0] > w + 20) p[0] = -20;
+          if (p[1] < -20) p[1] = h + 20;
+          if (p[1] > h + 20) p[1] = -20;
+        }
+      }
+      const maxD = Math.min(w, h) * 0.24;
+      buildMeshEdges(maxD);
+      ctx!.lineWidth = 1;
+      ctx!.strokeStyle = accent;
+      for (const [i, j] of mEdges) {
+        const dx = mpts[i][0] - mpts[j][0];
+        const dy = mpts[i][1] - mpts[j][1];
+        ctx!.globalAlpha = 0.26 * (1 - Math.sqrt(dx * dx + dy * dy) / maxD);
+        ctx!.beginPath();
+        ctx!.moveTo(mpts[i][0] + ox, mpts[i][1] + oy);
+        ctx!.lineTo(mpts[j][0] + ox, mpts[j][1] + oy);
+        ctx!.stroke();
+      }
+      ctx!.fillStyle = accent;
+      for (const p of mpts) {
+        ctx!.globalAlpha = 0.45;
+        ctx!.beginPath();
+        ctx!.arc(p[0] + ox, p[1] + oy, 1.6, 0, 6.2832);
+        ctx!.fill();
+      }
+      ctx!.globalAlpha = 1;
+    }
+
+    // Signal pulses travelling along random edges (skipped in reduced motion)
+    const pulses = Array.from({ length: 6 }, () => ({
+      e: (Math.random() * 1000) | 0,
+      t: Math.random(),
+      v: 0.004 + Math.random() * 0.008,
+    }));
+    const drawPulses = () => {
+      const edges = mesh ? mEdges : sEdges;
+      if (!edges.length) return;
+      for (const p of pulses) {
+        if (p.e >= edges.length) p.e = (Math.random() * edges.length) | 0;
+        const [i, j] = edges[p.e];
+        const x0 = mesh ? mpts[i][0] : px[i];
+        const y0 = mesh ? mpts[i][1] : py[i];
+        const x1 = mesh ? mpts[j][0] : px[j];
+        const y1 = mesh ? mpts[j][1] : py[j];
+        const x = x0 + (x1 - x0) * p.t;
+        const y = y0 + (y1 - y0) * p.t;
+        ctx!.globalAlpha = 0.25;
+        ctx!.beginPath();
+        ctx!.arc(x, y, 5, 0, 6.2832);
+        ctx!.fill();
+        ctx!.globalAlpha = 0.9;
+        ctx!.beginPath();
+        ctx!.arc(x, y, 1.6, 0, 6.2832);
+        ctx!.fill();
+      }
+      ctx!.globalAlpha = 1;
+    };
+
+    const render = (yaw: number, pitch: number, ox: number, oy: number, animate: boolean) => {
+      if (mesh) drawMesh(ox, oy, animate);
+      else drawSphere(yaw, pitch);
+    };
+
+    if (reduce) {
+      size();
+      seedMesh();
+      render(0.6, 0.35, 0, 0, false);
+      new ResizeObserver(() => {
+        size();
+        seedMesh();
+        render(0.6, 0.35, 0, 0, false);
+      }).observe(canvas);
+    } else {
+      let visible = true;
+      new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+      }).observe(canvas);
+      new ResizeObserver(() => {
+        size();
+        seedMesh();
+      }).observe(canvas);
+      size();
+      seedMesh();
+      let yaw = 0.6;
+      let pitch = 0.35;
+      let ox = 0;
+      let oy = 0;
+      (function frame() {
+        if (visible) {
+          if (mesh) {
+            // gentle parallax, the flat network slides with the cursor
+            ox += (tx * 24 - ox) * 0.04;
+            oy += (ty * 16 - oy) * 0.04;
+          } else {
+            yaw += 0.0022;
+            ox += (tx * 0.7 - ox) * 0.04;
+            oy += (ty * 0.45 - oy) * 0.04;
+          }
+          for (const p of pulses) {
+            p.t += p.v;
+            if (p.t >= 1) {
+              p.t = 0;
+              p.e = (Math.random() * 1000) | 0;
+              p.v = 0.004 + Math.random() * 0.008;
+            }
+          }
+          render(yaw + ox, pitch + oy, ox, oy, true);
+          drawPulses();
+        }
+        requestAnimationFrame(frame);
+      })();
+    }
+  };
+
+  // The script is bundled once per page; init every canvas instance
+  document.querySelectorAll<HTMLCanvasElement>('[data-neural]').forEach(init);
+</script>

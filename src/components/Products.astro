@@ -1,0 +1,45 @@
+---
+import type { Dict } from '../i18n/en';
+import { waLink } from '../config';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="products" class="grid-bg mx-auto max-w-6xl scroll-mt-20 px-4 py-16 md:py-24">
+  <p class="kicker head-right reveal">{t.products.label}</p>
+  <h2 class="display reveal mt-5 max-w-3xl text-[clamp(2.2rem,5.5vw,4rem)]">{t.products.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+
+  <div class="mt-10 grid gap-6 md:grid-cols-3">
+    <article class="card reveal p-7">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="display text-4xl">{t.products.crm.name}</h3>
+      </div>
+      <p class="muted mt-3 leading-relaxed">{t.products.crm.desc}</p>
+      {/* ponytail: CRM link disabled until launch; restore href={waLink(t.wa.crm)} target="_blank" rel="noopener" and the Live badge */}
+      <a class="btn mt-6">{t.products.crm.cta}</a>
+    </article>
+
+    <article class="card reveal p-7">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="display text-4xl">{t.products.babe.name}</h3>
+        <span class="chip">{t.products.babe.tag}</span>
+      </div>
+      <p class="muted mt-3 leading-relaxed">{t.products.babe.desc}</p>
+      {/* ponytail: disabled until copy/link ready; add href={waLink(...)} later */}
+      <a class="btn mt-6">{t.products.babe.cta}</a>
+    </article>
+
+    <article class="card reveal p-7">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="display text-4xl">{t.products.leads.name}</h3>
+        <span class="chip">{t.products.leads.tag}</span>
+      </div>
+      <p class="muted mt-3 leading-relaxed">{t.products.leads.desc}</p>
+      <a href={waLink(t.wa.leads)} target="_blank" rel="noopener" class="btn mt-6">{t.products.leads.cta}</a>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+---
+import type { Dict } from '../i18n/en';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="process" class="relative isolate scroll-mt-20 overflow-clip border-b-2" style="border-color: var(--grid-line)">
+  <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <p class="kicker head-right reveal">{t.process.label}</p>
+    <h2 class="display reveal mt-5 max-w-3xl text-[clamp(2.2rem,5.5vw,4rem)]">{t.process.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+
+    <ol class="mt-10 divide-y-2" style="border-color: var(--rule-faint)">
+      {
+        t.process.steps.map((step, i) => (
+          <li class="reveal grid items-baseline gap-2 py-6 md:grid-cols-[8rem_16rem_1fr]">
+            <span class="mono font-bold" style="color: var(--accent)">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="display text-3xl">{step.name}</h3>
+            <p class="muted leading-relaxed">{step.desc}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

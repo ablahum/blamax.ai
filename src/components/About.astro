@@ -1,0 +1,50 @@
+---
+import type { Dict } from '../i18n/en';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+---
+
+<section
+  id="about"
+  class="grid-bg relative isolate scroll-mt-20 border-b"
+  style="border-color: var(--grid-line)"
+>
+  <!-- no overflow-clip here: the glow must straddle the About/Contact seam,
+       html overflow-x: clip already guards horizontal scroll -->
+  <!-- Same glow as OwnAi's seam glow, mirrored to the bottom-right: straddles About/Contact -->
+  <div class="hero-glow hero-glow-tr" aria-hidden="true" style="top: auto; bottom: -28rem; right: 50%; margin-right: calc(-50vw - 14rem); left: auto; width: 56rem; height: 56rem; opacity: 0.45"></div>
+  <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <p class="kicker head-right reveal">{t.about.label}</p>
+    <h2 class="display reveal mt-5 max-w-3xl text-[clamp(2.2rem,5.5vw,4rem)]">{t.about.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+    <p class="dropcap reveal muted mt-5 max-w-2xl leading-relaxed">{t.about.intro}</p>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      {
+        t.about.people.map((person) => (
+          <article class="card reveal overflow-hidden">
+            <img
+              src={person.photo}
+              alt={person.name}
+              width="800"
+              height="600"
+              loading="lazy"
+              class="aspect-[4/3] w-full border-b-2 object-cover"
+              style="border-color: var(--rule)"
+            />
+            <div class="p-6">
+              <h3 class="display text-3xl">{person.name}</h3>
+              <p class="mono mt-1 text-xs font-bold uppercase tracking-widest" style="color: var(--accent)">
+                {person.role}
+              </p>
+              <p class="muted mt-3 text-sm leading-relaxed">{person.desc}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blamax.ai/sitemap-index.xml

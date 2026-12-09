@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Photo placeholder">
+  <!-- PLACEHOLDER: replace with a real photo, keep the same filename (team-1.svg / team-2.svg)
+       or drop team-1.jpg / team-2.jpg and update the path in src/i18n/en.ts + id.ts -->
+  <rect width="800" height="600" fill="#0f1312"/>
+  <g fill="none" stroke="#9aa39c" stroke-opacity="0.25" stroke-width="1">
+    <path d="M0 44h800M0 88h800M0 132h800M0 176h800M0 220h800M0 264h800M0 308h800M0 352h800M0 396h800M0 440h800M0 484h800M0 524h800M0 568h800"/>
+    <path d="M44 0v600M88 0v600M132 0v600M176 0v600M220 0v600M264 0v600M308 0v600M352 0v600M396 0v600M440 0v600M484 0v600M528 0v600M572 0v600M616 0v600M660 0v600M704 0v600M748 0v600"/>
+  </g>
+  <g fill="none" stroke="#9aa39c" stroke-width="6" stroke-linecap="round">
+    <circle cx="400" cy="248" r="76"/>
+    <path d="M268 448c0-64 59-104 132-104s132 40 132 104"/>
+  </g>
+  <text x="400" y="530" text-anchor="middle" font-family="ui-monospace, monospace" font-size="22" letter-spacing="4" fill="#9aa39c">[PLACEHOLDER: PHOTO]</text>
+</svg>

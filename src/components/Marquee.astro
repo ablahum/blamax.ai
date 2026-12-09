@@ -1,0 +1,28 @@
+---
+interface Props {
+  items: readonly (string | { text: string; icon: string })[];
+}
+
+const { items } = Astro.props;
+// Split into two rows; second row scrolls the opposite way.
+const mid = Math.ceil(items.length / 2);
+const rows = [items.slice(0, mid), items.slice(mid)];
+---
+
+<div class="marquee" aria-hidden="true">
+  {rows.map((row, i) => (
+    <div class:list={['marquee-row', { 'marquee-row--reverse': i === 1 }]}>
+      <div class="marquee-track">
+        {[...row, ...row].map((item) => {
+          if (typeof item === 'string') return <span>{item} ✦</span>;
+          return (
+            <span class="marquee-pill sheen">
+              <img class="marquee-icon" src={item.icon} alt="" />
+              {item.text}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+</div>

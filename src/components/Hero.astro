@@ -1,0 +1,274 @@
+---
+import { waLink, N8N_CHAT_URL } from '../config';
+import type { Dict } from '../i18n/en';
+import Neural from './Neural.astro';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+---
+
+<!-- Hero stops ~half a marquee above the fold: header (3.75rem) + 3.9rem of the
+     marquee visible on first screen (top border 0.25rem + one row 3.8rem) so the
+     top row peeks in and the bottom row needs a scroll. -->
+<section class="hero relative isolate flex min-h-[calc(100svh-7.65rem)] flex-col justify-center pt-16 pb-14 md:pt-24 md:pb-20">
+  <div class="hero-glow" aria-hidden="true" style="top: -36rem; left: 50%; margin-left: calc(-50vw - 22.5rem); width: 90rem; height: 64rem; opacity: 0.32"></div>
+  <Neural variant="mesh" />
+  <div class="mx-auto grid max-w-6xl gap-12 px-4 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center">
+    <div>
+      <h1 class="display reveal mt-5 text-[clamp(2.5rem,8vw,6rem)]">
+        <span class="block">{t.hero.titleA}</span>
+        <em class="block italic" style="color: var(--accent)">{t.hero.titleAccent}</em>
+        <span class="block">{t.hero.titleB}</span>
+      </h1>
+
+      <p class="reveal muted mt-6 max-w-2xl text-lg leading-relaxed" style="transition-delay: 90ms">{t.hero.sub}</p>
+
+      <div class="reveal mt-8 flex flex-wrap gap-4" style="transition-delay: 180ms">
+        <a href="#contact" class="btn btn-primary text-lg">
+          {t.hero.cta1} <span aria-hidden="true">→</span>
+        </a>
+        <a href="#services" class="btn text-lg">{t.hero.cta2}</a>
+      </div>
+    </div>
+
+    <!-- Chat card: decorative demo timeline until the visitor interacts, then it
+         becomes a real chat (n8n webhook when configured, local rules otherwise). -->
+    <!-- Same card material AND same anatomy as the floating chat panel
+         (Chatbot.astro #chat-panel): identical header, log, form and bubbles. -->
+    <div class="chat-demo chat-card glass relative overflow-hidden reveal mx-auto w-full max-w-md lg:max-w-none" id="hero-chat" style="transition-delay: 250ms, 250ms, 0s, 0s">
+      <header class="flex items-center justify-between gap-2 px-4 py-3" style="border-bottom: 1px solid var(--shadow-soft)">
+        <div class="min-w-0">
+          <p class="mono truncate text-xs font-bold uppercase tracking-widest" style="color: var(--accent)">{t.chat.title}</p>
+        </div>
+        <span class="drag-grip" aria-hidden="true"></span>
+      </header>
+      <div class="chat-msgs" aria-live="polite">
+        <p class="chat-bubble chat-user" aria-hidden="true">{t.hero.chat.msgs[0]}</p>
+        <p class="chat-bubble chat-bot" aria-hidden="true">{t.hero.chat.msgs[1]}</p>
+        <p class="chat-bubble chat-typing chat-demo-typing" aria-hidden="true"><i></i><i></i><i></i></p>
+        <p class="chat-bubble chat-bot chat-last" aria-hidden="true">{t.hero.chat.msgs[2]}</p>
+      </div>
+      <form class="flex gap-2 p-3" data-hero-chat-form style="border-top: 1px solid var(--shadow-soft)">
+        <input
+          type="text"
+          class="frame min-w-0 flex-1 px-3 py-2 text-base"
+          placeholder={t.chat.placeholder}
+          aria-label={t.chat.placeholder}
+          autocomplete="off"
+          maxlength="500"
+        />
+        <button type="submit" class="btn btn-primary btn-sm flex-none" aria-label={t.chat.send} data-chat-send>
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- define:vars keeps this inline like Chatbot.astro; locale comes from <html lang> -->
+<script define:vars={{ webhook: N8N_CHAT_URL, rules: t.chat.rules, fallback: t.chat.fallback, fallbackHref: waLink(t.wa.hero), error: t.chat.error, errorCta: t.chat.errorCta, typingLabel: t.chat.typing, msgsDefault: t.hero.chat.msgs, questions: t.hero.chat.questions, answers: t.hero.chat.answers }}>
+  const card = document.getElementById('hero-chat');
+  const msgs = card.querySelector('.chat-msgs');
+  const form = card.querySelector('[data-hero-chat-form]');
+  const input = form.querySelector('input');
+  const sendBtn = form.querySelector('[data-chat-send]');
+  // One question and one answer per page load, same topic: the opening bubble
+  // asks about blaMax.ai and the reply answers in a different wording each
+  // visit. Shared with the floating panel, which replays this same opening.
+  const question = questions[Math.floor(Math.random() * questions.length)];
+  const answer = answers[Math.floor(Math.random() * answers.length)];
+  const opening = [question, answer, msgsDefault[2]];
+  window.__chatOpening = opening;
+  msgs.querySelector('.chat-user').textContent = question;
+  msgs.querySelector('.chat-bot:not(.chat-last)').textContent = answer;
+  const live = () => card.classList.add('chat-live');
+  input.addEventListener('focus', live, { once: true });
+
+  // Drag the whole card by its header. Pointer events cover mouse and touch;
+  // `translate` composes with the reveal transform, and the card is clamped to
+  // the viewport so it can never be thrown fully off screen.
+  const handle = card.querySelector('header');
+  let dx = 0;
+  let dy = 0;
+  let drag = null;
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    const r = card.getBoundingClientRect();
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      dx,
+      dy,
+      minX: dx - r.left,
+      maxX: dx + innerWidth - r.right,
+      minY: dy - r.top,
+      maxY: dy + innerHeight - r.bottom,
+    };
+    handle.setPointerCapture(e.pointerId);
+    card.classList.add('dragging');
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    dx = Math.min(drag.maxX, Math.max(drag.minX, drag.dx + e.clientX - drag.x));
+    dy = Math.min(drag.maxY, Math.max(drag.minY, drag.dy + e.clientY - drag.y));
+    card.style.translate = dx + 'px ' + dy + 'px';
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    card.classList.remove('dragging');
+  };
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+  handle.addEventListener('lostpointercapture', endDrag);
+
+  const scroll = () => {
+    msgs.scrollTop = msgs.scrollHeight;
+  };
+  const bubble = (cls, text) => {
+    const el = document.createElement('p');
+    el.className = 'chat-bubble ' + cls;
+    el.textContent = text;
+    msgs.appendChild(el);
+    scroll();
+    return el;
+  };
+  const linkBubble = (text, href, label = errorCta) => {
+    const el = bubble('chat-bot', text + ' ');
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = label;
+    el.appendChild(a);
+    scroll();
+  };
+  const showTyping = () => {
+    const el = document.createElement('p');
+    el.className = 'chat-bubble chat-typing';
+    el.setAttribute('aria-label', typingLabel);
+    el.innerHTML = '<i></i><i></i><i></i>';
+    msgs.appendChild(el);
+    scroll();
+    return el;
+  };
+
+  // Shared conversation thread, in memory only: the floating widget renders the
+  // same log, so one session carries between the hero card and the floating
+  // panel on this page. Nothing is persisted — a refresh starts empty. Entries:
+  // { r: 'u' | 'b', t, h?: href, l?: link label } (h/l = WhatsApp handoff).
+  const thread = (window.__chatLog ||= []);
+  const readLog = () => thread;
+  let rendered = 0;
+  const pushLog = (entry) => {
+    thread.push(entry);
+    rendered++;
+    window.dispatchEvent(new Event('chat-log'));
+  };
+  // The demo/icebreaker thread enters the log at the first real message — the
+  // static demo bubbles above are this history's on-screen copy.
+  const seedOpening = () => {
+    if (readLog().length) return;
+    opening.forEach((text, i) => pushLog({ r: i % 2 === 1 || i === opening.length - 1 ? 'b' : 'u', t: text }));
+  };
+  // Mirror entries written elsewhere (floating panel) into this card.
+  const sync = () => {
+    const saved = readLog();
+    if (rendered >= saved.length) return;
+    live();
+    // The baked demo bubbles duplicate the log's opening — once the thread is
+    // shared, the log is the single source of the card's content: clear the
+    // card and rebuild it from the log wholesale.
+    if (msgs.querySelector('[aria-hidden]')) {
+      msgs.replaceChildren();
+      rendered = 0;
+    }
+    while (rendered < saved.length) {
+      const e = saved[rendered++];
+      if (e.r === 'u') bubble('chat-user', e.t);
+      else if (e.h) linkBubble(e.t, e.h, e.l);
+      else bubble('chat-bot', e.t);
+    }
+  };
+  window.addEventListener('chat-log', sync);
+  sync();
+
+  let sessionId;
+  try {
+    sessionId = sessionStorage.getItem('chat-session');
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      sessionStorage.setItem('chat-session', sessionId);
+    }
+  } catch {
+    sessionId = 'anon-' + Math.random().toString(36).slice(2);
+  }
+
+  // Webhook configured = placeholder replaced. Otherwise fall back to local rules.
+  const configured = Boolean(webhook) && !/^</.test(webhook);
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const compiled = rules.map((r) => ({
+    a: r.a,
+    rx: new RegExp('(^|[^a-z])(' + r.q.map(escapeRe).join('|') + ')($|[^a-z])', 'i'),
+  }));
+  const localReply = (msg) => {
+    for (const r of compiled) if (r.rx.test(msg)) return r.a;
+    return null;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message || form.dataset.busy) return;
+    live();
+    seedOpening();
+    input.value = '';
+    bubble('chat-user', message);
+    pushLog({ r: 'u', t: message });
+
+    const typing = showTyping();
+    form.dataset.busy = '1';
+    sendBtn.disabled = true;
+    try {
+      if (configured) {
+        // Same contract as the floating widget: n8n Chat Trigger / Webhook.
+        const res = await fetch(webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, sessionId, locale: document.documentElement.lang }),
+          signal: AbortSignal.timeout(60000),
+        });
+        const data = await res.json();
+        const reply = data.reply ?? data.output ?? data.text;
+        if (typeof reply !== 'string' || !reply.trim()) throw new Error('empty reply');
+        typing.remove();
+        bubble('chat-bot', reply);
+        pushLog({ r: 'b', t: reply });
+      } else {
+        await new Promise((r) => setTimeout(r, 600 + Math.random() * 400));
+        typing.remove();
+        const reply = localReply(message);
+        if (reply) {
+          bubble('chat-bot', reply);
+          pushLog({ r: 'b', t: reply });
+        } else {
+          linkBubble(fallback, fallbackHref);
+          pushLog({ r: 'b', t: fallback, h: fallbackHref, l: errorCta });
+        }
+      }
+    } catch {
+      typing.remove();
+      linkBubble(error, fallbackHref);
+      pushLog({ r: 'b', t: error, h: fallbackHref, l: errorCta });
+    } finally {
+      delete form.dataset.busy;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  });
+</script>

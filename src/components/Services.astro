@@ -1,0 +1,83 @@
+---
+import type { Dict } from '../i18n/en';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+
+// Chip icons, same set as the marquee. Keyed by item text because pillar items
+// stay plain strings (Contact uses them as checkbox values). en + id variants.
+const icons: Record<string, string> = {
+  'AI agent': 'ai-agent',
+  'AI automation': 'ai',
+  'Otomasi AI': 'ai',
+  Chatbot: 'chatbot',
+  'WhatsApp automation': 'whatsapp-automation',
+  'LLM integration': 'llm',
+  'AI document processing': 'document-processing',
+  'Pemrosesan dokumen AI': 'document-processing',
+  'Content generation': 'content-generation',
+  'Company profile': 'company-profile',
+  'Landing page': 'landing-page',
+  'E-commerce': 'ecommerce',
+  'E-commerce / toko online': 'ecommerce',
+  CMS: 'cms',
+  'Booking system': 'booking',
+  'Sistem booking': 'booking',
+  'Payment integration': 'payment',
+  'API integration': 'api-integration',
+  'Integrasi API': 'api-integration',
+  Dashboard: 'dashboard',
+  'Maintenance, hosting & backup': 'hosting',
+  'Monitoring & bug fixing': 'monitoring',
+  'Content management': 'content-management',
+  'Monthly reporting': 'reporting',
+  'Laporan bulanan': 'reporting',
+  'Audit & consultation': 'audit',
+  'Audit & konsultasi': 'audit',
+  SEO: 'seo',
+  'Local SEO': 'local-seo',
+  'AI search optimization': 'ai-search',
+  'Optimasi pencarian AI': 'ai-search',
+  'Meta / TikTok / Google Ads': 'ads',
+  'Social media management': 'social-media',
+  'Pengelolaan media sosial': 'social-media',
+  'Pixel & conversion tracking': 'tracking',
+  'Ads reporting': 'ads-reporting',
+  'Laporan iklan': 'ads-reporting',
+  'Digital advertisement': 'digital-ads',
+};
+// ponytail: unmapped items fall back to the generic AI icon; add a map entry
+// when a new service chip lands.
+const iconFor = (item: string) => `/icons/marquee/${icons[item] ?? 'ai'}.svg`;
+---
+
+<section id="services" class="grid-bg mx-auto max-w-6xl scroll-mt-20 px-4 py-16 md:py-24">
+  <div class="hero-glow hero-glow-tr" aria-hidden="true" style="top: -32rem; left: 50%; margin-left: calc(50vw - 42rem); right: auto; width: 56rem; height: 56rem; opacity: 0.45"></div>
+  <p class="kicker reveal">{t.services.label}</p>
+  <h2 class="display reveal mt-5 max-w-3xl text-[clamp(2.2rem,5.5vw,4rem)]">{t.services.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+  <p class="reveal muted mt-4 max-w-2xl">{t.services.intro}</p>
+
+  <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {
+      t.services.pillars.map((pillar, i) => (
+        <article class={`card reveal p-6 ${i === 0 || i === 3 ? 'lg:col-span-2' : ''}`}>
+          <div class="flex items-baseline justify-between">
+            <h3 class="display text-3xl">{String(i + 1).padStart(2, '0')} · {pillar.name}</h3>
+          </div>
+          <p class="muted mt-1 text-sm">{pillar.desc}</p>
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {pillar.items.map((item) => (
+              <li class="frame flex items-center gap-2 px-3 py-1.5 text-sm">
+                <img class="marquee-icon" src={iconFor(item)} alt="" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>

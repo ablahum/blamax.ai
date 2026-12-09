@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Hero from '../../components/Hero.astro';
+import Marquee from '../../components/Marquee.astro';
+import Services from '../../components/Services.astro';
+import Products from '../../components/Products.astro';
+import OwnAi from '../../components/OwnAi.astro';
+import Cases from '../../components/Cases.astro';
+import About from '../../components/About.astro';
+import Contact from '../../components/Contact.astro';
+import Footer from '../../components/Footer.astro';
+import Neural from '../../components/Neural.astro';
+import { getDict } from '../../i18n';
+
+const t = getDict('id');
+---
+
+<Layout locale="id" t={t} title={t.meta.title} description={t.meta.description} langSwitch={t.footer.langLabel}>
+  <Header locale="id" t={t} langSwitch={t.footer.langLabel} langHref="/" />
+  <main>
+    <Hero t={t} />
+    <Marquee items={t.marquee} />
+    <Services t={t} />
+    <Products t={t} />
+    <OwnAi t={t} />
+    <Cases t={t} />
+    <About t={t} />
+    <!-- One continuous dot-network canvas behind Contact + Footer, so the glass
+         footer refracts the same field that is visible in the contact section -->
+    <div class="relative isolate">
+      <Neural variant="mesh" />
+      <Contact t={t} />
+      <Footer locale="id" t={t} langLabel={t.footer.langLabel} langHref="/" />
+    </div>
+  </main>
+</Layout>

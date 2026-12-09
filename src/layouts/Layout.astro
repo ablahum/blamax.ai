@@ -1,0 +1,105 @@
+---
+import '../styles/global.css';
+import { SITE, waLink } from '../config';
+import Chatbot from '../components/Chatbot.astro';
+import type { Dict, } from '../i18n/en';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  t: Dict;
+  title: string;
+  description: string;
+  langSwitch: string;
+}
+
+const { locale, t, title, description, langSwitch } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url);
+const altPath = locale === 'en' ? '/id/' : '/';
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL('/', SITE.url)} />
+    <link rel="alternate" hreflang="id" href={new URL('/id/', SITE.url)} />
+    <link rel="alternate" type="application/xml" href={new URL('sitemap-index.xml', SITE.url)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', SITE.url)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL('/og.png', SITE.url)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    />
+    <!-- Set theme before paint to avoid flash. Dark is the default. Marks JS as available for .reveal gating. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch {}
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: SITE.name,
+      url: SITE.url,
+      description,
+    })} />
+  </head>
+  <body>
+    <slot />
+    <Chatbot locale={locale} chat={t.chat} opening={t.hero.chat.msgs} waFallback={waLink(t.wa.contact)} />
+
+    <script>
+      // Theme toggle — persisted, defaults to dark.
+      const root = document.documentElement;
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {}
+        });
+      });
+
+      // Scroll reveal — IntersectionObserver, with a no-JS-API fallback.
+      // .reveal-late opts out: the owning section runs its own observer with a
+      // later trigger (negative bottom rootMargin).
+      const els = document.querySelectorAll<HTMLElement>('.reveal:not(.reveal-late)');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.12 },
+        );
+        els.forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

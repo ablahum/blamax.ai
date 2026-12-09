@@ -1,0 +1,51 @@
+---
+// Flag of the language you would switch TO (en page → Indonesia, id page → UK).
+// uid keeps the UK flag's clipPath ids unique when several flags render on one page.
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+---
+
+{
+  locale === "en" ? (
+    <svg
+      class="rounded-[3px] border border-black/10"
+      width="20"
+      height="14"
+      viewBox="0 0 60 42"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <rect width="60" height="21" fill="#e70011" />
+      <rect y="21" width="60" height="21" fill="#ffffff" />
+    </svg>
+  ) : (
+    <svg
+      class="rounded-[3px] border border-black/10"
+      width="20"
+      height="14"
+      viewBox="0 0 60 30"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <clipPath id={`uk-outer-${uid}`}><path d="M0,0 v30 h60 v-30 z" /></clipPath>
+      <clipPath id={`uk-inner-${uid}`}>
+        <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+      </clipPath>
+      <g clip-path={`url(#uk-outer-${uid})`}>
+        <rect width="60" height="30" fill="#012169" />
+        <path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6" />
+        <path
+          d="M0,0 60,30M60,0 0,30"
+          clip-path={`url(#uk-inner-${uid})`}
+          stroke="#C8102E"
+          stroke-width="4"
+        />
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
+      </g>
+    </svg>
+  )
+}
