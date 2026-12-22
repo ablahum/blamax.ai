@@ -8,20 +8,11 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<section id="work" class="grid-bg mx-auto max-w-6xl scroll-mt-20 px-4 py-16 md:py-24">
-  <p class="kicker reveal">{t.cases.label}</p>
-  <h2 class="display reveal mt-5 max-w-3xl text-[clamp(2.2rem,5.5vw,4rem)]">{t.cases.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
-
-  <div class="mt-10 grid gap-6 md:grid-cols-3">
-    {
-      t.cases.items.map((item) => (
-        <article class="card reveal p-6">
-          <h3 class="display text-2xl">{item.title}</h3>
-          <p class="muted mt-2 text-sm">{item.desc}</p>
-        </article>
-      ))
-    }
+<!-- Hidden from the page until real case studies exist (no placeholder cards).
+     Kept for later reuse; not imported by the index pages. -->
+<section id="work" class="section-shell scroll-mt-20">
+  <div class="wrap py-16 md:py-24">
+    <h2 class="display max-w-3xl text-[clamp(2rem,5vw,3.75rem)]">{t.cases.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+    <p class="muted mt-6 max-w-2xl leading-relaxed">{t.cases.note}</p>
   </div>
-
-  <p class="reveal muted mono mt-6 text-xs">{t.cases.note}</p>
 </section>

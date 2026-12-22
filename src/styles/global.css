@@ -1,72 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
   --font-body: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --radius: 1rem;
+  --radius: 0rem;
 }
 
-/* Dark is the default theme */
+/* Light paper is the default theme; dark is opt-in via the toggle. */
 :root {
-  --bg: #020303;
-  --surface: #090c0b;
-  --surface-2: #0f1312;
-  --section: #050706;
-  --ink: #f4f1ea;
-  --muted: #9aa39c;
-  --kicker: rgba(154, 163, 156, 0.7); /* dimmer than --muted so body copy outranks the label */
-  --accent: #5b7cff;
-  --accent-ink: #0b1020;
-  /* Soft, slightly accent-tinted border color; recomputes per theme */
-  --border-soft: color-mix(in srgb, var(--ink) 80%, var(--accent));
-  /* Softened block-shadow color: translucent ink keeps the hard-edged offset
-     block (neo-brutalism) but reads gentler in both themes */
-  --shadow-soft: color-mix(in srgb, var(--ink) 55%, transparent);
-  /* Card edge ring: cream in dark, ink in light — symmetric contrast, uniform
-     on every side. Listed LAST in box-shadow so the hover insets paint over it
-     (the rim darkens where the cavity wall shadows it, instead of washing out). */
-  --card-edge: rgba(244, 241, 234, 0.15); /* ink #f4f1ea @ 15% */
-  /* Glass tints as literal rgba: the build minifier collapses
-     color-mix(var(), transparent) to an OPAQUE color, which turns every glass
-     surface into a solid slab. Never write that pattern in a real property. */
-  --glass-tint: rgba(9, 12, 11, 0.32); /* surface #090c0b @ 32% */
-  --glass-tint-soft: rgba(9, 12, 11, 0.08); /* footer slab: light enough for dots to read */
-  --glass-rim: rgba(244, 241, 234, 0.18); /* ink #f4f1ea @ 18% */
-  /* Chat bubbles: neutral raised chip, not the warm card tint (literal rgba so
-     the surface reads the same on every glass backdrop) */
-  --bubble-bot: #1d1f1e;
-  --bubble-bot-edge: rgba(244, 241, 234, 0.14);
-  /* Faint blueprint grid line for .grid-bg sections; literal rgba (see
-     glass-tint note: minifier collapses color-mix(var(), transparent)) */
-  --grid-line: rgba(244, 241, 234, 0.05);
-  /* Editorial rules/dividers: softer than --ink (literal rgba, see glass-tint
-     note: the minifier collapses color-mix(var(), transparent) to opaque) */
-  --rule: rgba(244, 241, 234, 0.35);
-  --rule-faint: rgba(244, 241, 234, 0.22);
-  color-scheme: dark;
+  --bg: #f5f0e6;
+  --surface: #fffdf7;
+  --surface-2: #e9e2d3;
+  --ink: #111111;
+  --muted: #45413a;
+  --accent: #c7f36a;
+  --accent-ink: #111111;
+  --lime: #c7f36a;
+  --blue: #8fb3ff;
+  --mint: #63ddbc;
+  --amber: #f2c85b;
+  --coral: #ff6b4a;
+  --focus: #111111;
+  --card-ink: #111111;
+  color-scheme: light;
 }
 
-:root[data-theme="light"] {
-  --bg: #f4f1ea;
-  --surface: #fbf9f4;
-  --surface-2: #ede9df;
-  --section: #fbf9f4;
-  --ink: #17191a;
-  --muted: #5d6159;
-  --kicker: rgba(93, 97, 89, 0.75);
-  --accent: #1e40d8;
-  --accent-ink: #f4f1ea;
-  --glass-tint: rgba(251, 249, 244, 0.32); /* surface #fbf9f4 @ 32% */
-  --glass-tint-soft: rgba(251, 249, 244, 0.08);
-  --glass-rim: rgba(23, 25, 26, 0.18); /* ink #17191a @ 18% */
-  --grid-line: rgba(23, 25, 26, 0.08);
-  --rule: rgba(23, 25, 26, 0.45);
-  --rule-faint: rgba(23, 25, 26, 0.32);
-  --card-edge: rgba(23, 25, 26, 0.15); /* ink #17191a @ 15% */
-  --bubble-bot: #f8f8f8;
-  --bubble-bot-edge: #e4e4e4;
-  color-scheme: light;
+:root[data-theme="dark"] {
+  --bg: #0e0e0d;
+  --surface: #181817;
+  --surface-2: #242421;
+  --ink: #f4f1e8;
+  --muted: #c9c4b8;
+  --accent: #c7f36a;
+  --accent-ink: #111111;
+  --focus: #c7f36a;
+  color-scheme: dark;
 }
 
 html {
@@ -74,16 +43,11 @@ html {
   color: var(--ink);
   font-family: var(--font-body);
   scroll-behavior: smooth;
-  /* decorative bleeds (hero glow) must not create horizontal scroll */
   overflow-x: clip;
 }
 
 body {
-  /* Texture: film grain only — the blueprint grid was dropped for a plain
-     background, matching the solid section slabs */
-  background-color: var(--bg);
-  background-image: url("/grain.svg");
-  background-size: 160px 160px;
+  background: var(--bg);
   color: var(--ink);
 }
 
@@ -92,7 +56,7 @@ body {
   color: var(--accent-ink);
 }
 
-/* Brutalist scrollbar: square ink thumb, no rounding, both themes */
+/* Flat square scrollbar, no rounding */
 html {
   scrollbar-color: var(--ink) var(--bg);
 }
@@ -109,456 +73,920 @@ html {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
-/* Chat inputs: the exact `.card` contour at rest (1px --card-edge ring, hard
-   offset shadow) and the exact `.card:hover` press-in on focus/active (same
-   inset values, scale, face darkening and 0.12s timing). The transparent inset
-   layers at rest mirror the card's and the hard shadow collapses to 0, so
-   box-shadow interpolates layer-by-layer instead of snapping. :focus (not
-   :focus-visible) so the panel autofocus after a handoff shows it too.
-   The 2px .frame border is traded for padding (px-3 py-2 + 2px) so the ring
-   sits on the outer edge, exactly where .card's ring is. */
-#chatbot .frame,
-#hero-chat .frame {
-  border-width: 0;
-  padding: 10px 14px;
-  box-shadow:
-    inset 6px 12px 28px rgb(0 0 0 / 0),
-    inset -4px -10px 18px rgb(255 255 255 / 0),
-    inset 0 0 0 1px var(--card-edge),
-    5px 5px 0 0 var(--shadow-soft);
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  border: 3px solid var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0.8rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 0 var(--ink);
+  translate: 0 -200%;
+}
+.skip-link:focus {
+  translate: 0 0;
+}
+
+/* ---------- Brand ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.5rem;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--accent);
+  text-decoration: none;
   transition:
-    scale 0.12s ease,
-    box-shadow 0.12s ease,
-    background-color 0.12s ease;
+    translate 0.1s ease,
+    box-shadow 0.1s ease;
 }
-#chatbot .frame:focus,
-#hero-chat .frame:focus {
-  outline: none;
-  scale: 0.995;
-  background-color: color-mix(in srgb, var(--surface) 95%, black);
-  box-shadow:
-    inset 6px 12px 28px rgb(0 0 0 / 0.55),
-    inset -4px -10px 18px rgb(255 255 255 / 0.06),
-    inset 0 0 0 1px var(--card-edge),
-    0 0 0 0 rgb(0 0 0 / 0);
-}
-:root[data-theme="light"] #chatbot .frame:focus,
-:root[data-theme="light"] #hero-chat .frame:focus {
-  background-color: var(--surface);
-  box-shadow:
-    inset 6px 12px 28px rgb(0 0 0 / 0.18),
-    inset -4px -10px 18px rgb(255 255 255 / 0.9),
-    inset 0 0 0 1px var(--card-edge),
-    0 0 0 0 rgb(0 0 0 / 0);
-}
-/* Placeholder: browser default is too pale on the light-theme frame surface */
-#chatbot .frame::placeholder,
-#hero-chat .frame::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
-/* ---------- Hero glow (static) ---------- */
-
-.hero {
-  /* isolate so the z-index:-1 glow paints above the body texture, not below it */
-  isolation: isolate;
-  /* glows hang off the left/right edges on purpose — clip horizontal scroll only,
-     keep the vertical bleed below the section */
-  overflow-x: clip;
-}
-
-/* Hero is grid-free: re-paint bg + grain over the body texture, full-bleed */
-.hero::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
-  z-index: -2;
-  background-color: var(--bg);
-  background-image: url("/grain.svg");
-  background-size: 160px 160px;
-}
-
-.hero-glow {
-  position: absolute;
-  top: -14rem;
-  left: -12rem;
-  z-index: -1;
-  width: 40rem;
-  height: 40rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 55%, transparent), transparent 70%);
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-/* third glow, top-right — seam glow between stacked sections */
-.hero-glow-tr {
-  left: auto;
-  right: -12rem;
-}
-
-/* glow straddling the seam between two sibling sections. It must live in their
-   shared wrapper (sections clip their own overflow); the wrapper carries the
-   section background so this z-index:-1 glow shows above it, below content */
-.hero-glow-seam {
-  top: -20rem;
-  left: -12rem;
-}
-
-/* ---------- Neural backdrop (canvas: sphere in Hero, flat mesh in Contact) ---------- */
-
-.neural {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.neural canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Both sections are isolated stacking contexts: lift the canvas above the
-   section background but below the static copy. */
-.hero .neural {
-  z-index: -1;
-  /* Reach up under the sticky header (py-3 + h-9 = 3.75rem) so the same mesh
-     shows through the header glass, like the footer's shared dot network. */
-  inset: -3.75rem 0 0;
-}
-
-/* ---------- Section blueprint grid ---------- */
-
-/* Full-bleed bg + grain + faint grid behind content sections. Same recipe as
-   .hero::before; line color from --grid-line (per theme, see --glass-tint note). */
-.grid-bg {
-  position: relative;
-  isolation: isolate;
-}
-.grid-bg::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
-  z-index: -2;
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    url("/grain.svg");
-  background-size: 44px 44px, 44px 44px, 160px 160px;
-}
-
-/* ---------- Neo-brutalist primitives ---------- */
-
-.frame {
-  border: 2px solid var(--shadow-soft);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-/* Service chips raise on hover, same as .marquee-pill. Scoped to #services so
-   form inputs (.frame in Contact) don't float on hover. */
-#services .frame {
-  box-shadow: 0 0 0 0 var(--shadow-soft);
-  transition:
-    translate 0.12s ease,
-    box-shadow 0.12s ease,
-    background-color 0.12s ease,
-    color 0.12s ease;
-}
-#services .frame:hover {
+.brand:hover {
   translate: -2px -2px;
-  box-shadow: 4px 4px 0 0 var(--shadow-soft);
+  box-shadow: 5px 5px 0 0 var(--accent);
+}
+.brand:active {
+  translate: 2px 2px;
+  box-shadow: 0 0 0 0 var(--accent);
+}
+.site-footer .brand-reveal {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .site-footer .brand[data-reveal].in {
+    animation: stamp-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    scale: 1.18;
+    rotate: -3deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+.brand-logo {
+  display: block;
+  flex: none;
+  max-width: none;
+  height: 1.75rem;
+  width: auto;
+}
+.brand-logo--dark {
+  display: none;
+}
+:root[data-theme="dark"] .brand-logo--light {
+  display: none;
+}
+:root[data-theme="dark"] .brand-logo--dark {
+  display: block;
+}
+.site-header .brand {
+  background: var(--ink);
+}
+.site-header .brand-logo--light {
+  display: none;
+}
+.site-header .brand-logo--dark {
+  display: block;
+}
+:root[data-theme="dark"] .site-header .brand-logo--light {
+  display: block;
+}
+:root[data-theme="dark"] .site-header .brand-logo--dark {
+  display: none;
+}
+
+/* ---------- Typography ---------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.display strong,
+.display b {
+  font-weight: 900;
+  background-color: var(--accent);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: left center;
+  color: var(--accent-ink);
+  padding: 0 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.js [data-reveal] strong,
+.js [data-reveal] .hl {
+  transition: background-size 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s;
+}
+.js [data-reveal]:not(.in) strong,
+.js [data-reveal]:not(.in) .hl {
+  background-size: 0% 100%;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+.muted {
+  color: var(--muted);
+}
+
+.head-right {
+  flex-direction: row-reverse;
+}
+
+/* ---------- Sections ---------- */
+
+.section-shell {
+  position: relative;
+  background: var(--bg);
+}
+.section-alt {
+  position: relative;
+  background: var(--surface-2);
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+.band-inverse {
+  background: var(--ink);
+  color: var(--bg);
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+.band-inverse .display strong,
+.band-inverse .display b {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--bg), var(--bg));
+  color: var(--ink);
+}
+.band-inverse .muted {
+  color: var(--bg);
+  opacity: 0.82;
+}
+
+.site-header {
+  background: var(--bg);
+  border-bottom: 3px solid var(--ink);
+  min-height: var(--header-h);
+}
+.scroll-progress {
+  position: fixed;
+  z-index: 70;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  scale: var(--scroll-progress, 0) 1;
+  pointer-events: none;
+}
+:root {
+  --header-h: 3.75rem;
+}
+
+.theme-toggle.theme-pop {
+  animation: theme-pop 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes theme-pop {
+  40% {
+    scale: 0.86;
+  }
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+.site-header .menu-toggle {
+  position: relative;
+  display: none;
+}
+@media (max-width: 1023px) {
+  .site-header .menu-toggle {
+    display: inline-flex;
+  }
+}
+.menu-toggle .menu-bars,
+.menu-toggle .menu-x {
+  transition: opacity 0.12s ease;
+}
+.menu-toggle .menu-x,
+.menu-toggle[aria-expanded="true"] .menu-bars {
+  display: none;
+}
+.menu-toggle[aria-expanded="true"] .menu-x {
+  display: block;
+}
+
+.mobile-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding-top: calc(var(--header-h) + 1.25rem);
+  overflow-y: auto;
+}
+.mobile-nav[hidden] {
+  display: none;
+}
+.mobile-nav:not([hidden]) {
+  animation: menu-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes menu-in {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+.mobile-nav:not([hidden]) a {
+  animation: menu-link-in 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.mobile-nav:not([hidden]) a:nth-child(1) { animation-delay: 40ms; }
+.mobile-nav:not([hidden]) a:nth-child(2) { animation-delay: 80ms; }
+.mobile-nav:not([hidden]) a:nth-child(3) { animation-delay: 120ms; }
+.mobile-nav:not([hidden]) a:nth-child(4) { animation-delay: 160ms; }
+.mobile-nav:not([hidden]) a:nth-child(5) { animation-delay: 200ms; }
+.mobile-nav:not([hidden]) a:nth-child(6) { animation-delay: 240ms; }
+@keyframes menu-link-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.mobile-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+  padding: 0.8rem 1.25rem;
+  border-bottom: 3px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 8vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.mobile-nav a::after {
+  content: "→";
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.mobile-nav a:hover,
+.mobile-nav a:focus-visible {
   background: var(--accent);
   color: var(--accent-ink);
 }
-/* Focus: the frame border itself turns accent — a single ring, not outline
-   stacked on border. :focus-within also covers the dropdown (.dd), whose
-   focus lands on its summary / checkboxes, not the frame element. The 1px
-   outer ring reads as a slightly thicker border without reflowing the form. */
-#contact .frame:focus-within {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-#contact .dd-sum:focus-visible {
-  outline: none;
+body.menu-open {
+  overflow: hidden;
 }
 
-.card {
-  border-radius: var(--radius);
-  background: var(--surface);
-  /* Borderless, but the edge is implied: faint inner contour + hard drop shadow.
-     The hover insets exist at rest with alpha 0 so box-shadow interpolates
-     layer-by-layer instead of snapping between mismatched shadow lists. */
-  box-shadow:
-    inset 6px 12px 28px rgb(0 0 0 / 0),
-    inset -4px -10px 18px rgb(255 255 255 / 0),
-    inset 0 0 0 1px var(--card-edge),
-    5px 5px 0 0 var(--shadow-soft);
-  transition:
-    scale 0.12s ease,
-    box-shadow 0.12s ease,
-    background-color 0.12s ease;
-}
-/* Pressed-in, physically faithful: sinks in place (no lateral slide),
-   the cavity rim stays visible, and the face darkens slightly (dark theme) */
-.card:hover {
-  scale: 0.995;
-  background: color-mix(in srgb, var(--surface) 95%, black);
-  box-shadow:
-    inset 6px 12px 28px rgb(0 0 0 / 0.55),
-    inset -4px -10px 18px rgb(255 255 255 / 0.06),
-    inset 0 0 0 1px var(--card-edge),
-    0 0 0 0 rgb(0 0 0 / 0);
-}
-:root[data-theme="light"] .card:hover {
-  background: var(--surface);
-  box-shadow:
-    inset 6px 12px 28px rgb(0 0 0 / 0.18),
-    inset -4px -10px 18px rgb(255 255 255 / 0.9),
-    inset 0 0 0 1px var(--card-edge),
-    0 0 0 0 rgb(0 0 0 / 0);
-}
-
-/* Neo-brutalist card fills: one bright pastel per card, same in both themes so
-   the color never fades in dark mode. The tint also drives the hover
-   neumorphism. */
-#products .card:nth-child(4n + 1) {
-  --card-tint: #ffd43b; /* amber */
-}
-#products .card:nth-child(4n + 2) {
-  --card-tint: #38bdf8; /* blue */
-}
-#products .card:nth-child(4n + 3) {
-  --card-tint: #ff4d00; /* orange */
-}
-#products .card:nth-child(4n) {
-  --card-tint: #ffb3c1; /* rose */
-}
-/* Bright face in both themes -> copy flips to dark ink for contrast. The ink is
-   a literal, not --accent-ink: that token flips with the theme (cream in light)
-   and would vanish on these fixed pastels. */
-#products .card {
-  background: var(--card-tint);
-  color: #17191a;
-}
-#products .card .muted {
-  /* 82% ink: keeps the muted tone but clears AA (5.0:1) on the cobalt face */
-  color: rgb(23 25 26 / 0.82);
-}
-#products .card .chip {
-  border-color: #17191a;
-}
-/* Hover: neumorphic press-in with every shade derived from the face tint.
-   The ring layer keeps the exact --card-edge value so it never changes. */
-#products .card:hover {
-  scale: 0.995;
-  background: color-mix(in srgb, var(--card-tint) 97%, black);
-  box-shadow:
-    inset 6px 12px 28px color-mix(in srgb, var(--card-tint) 72%, black),
-    inset -4px -10px 18px color-mix(in srgb, var(--card-tint) 45%, white),
-    inset 0 0 0 1px var(--card-edge),
-    0 0 0 0 rgb(0 0 0 / 0);
-}
-
-/* Cases: its own neo-brutalist palette, distinct from Products (3n cycle so any
-   count stays colored). Same dark ink; the hover ring is tinted too, so both the
-   rim and the inset shadows follow each card's color instead of --card-edge. */
-#work .card:nth-child(3n + 1) {
-  --card-tint: #a3e635; /* lime */
-}
-#work .card:nth-child(3n + 2) {
-  --card-tint: #c084fc; /* purple */
-}
-#work .card:nth-child(3n) {
-  --card-tint: #fb7185; /* rose */
-}
-#work .card {
-  background: var(--card-tint);
-  color: #17191a;
-}
-#work .card .muted {
-  color: rgb(23 25 26 / 0.82);
-}
-#work .card:hover {
-  scale: 0.995;
-  background: color-mix(in srgb, var(--card-tint) 97%, black);
-  box-shadow:
-    inset 6px 12px 28px color-mix(in srgb, var(--card-tint) 72%, black),
-    inset -4px -10px 18px color-mix(in srgb, var(--card-tint) 45%, white),
-    inset 0 0 0 1px color-mix(in srgb, var(--card-tint) 60%, black),
-    0 0 0 0 rgb(0 0 0 / 0);
-}
-
-.hard {
-  box-shadow: 6px 6px 0 0 var(--shadow-soft);
-}
-
-/* ---------- Liquid glass material ---------- */
-
-.glass {
-  /* NOTE: no position here — it would override .sticky (unlayered CSS beats utilities).
-     Glass elements that host the ::before veil set `relative` themselves. */
-  /* Frosted body: rim glow from top, light tint over surface */
-  background:
-    radial-gradient(120% 100% at 50% -30%, rgba(255, 255, 255, 0.22), transparent 55%),
-    linear-gradient(115deg, rgba(255, 255, 255, 0.18), transparent 50%),
-    var(--glass-tint);
-  /* Fallback for Safari/Firefox (no SVG filter support in backdrop-filter) */
-  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
-  backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
-  /* Chromium: real refraction — displacement + blur + vibrancy in one SVG chain.
-     Invalid/unavailable url() drops this declaration at parse time, leaving the fallback. */
-  backdrop-filter: url(#liquid-glass);
-  /* Liquid glass: hairline rim all around, top specular, weighted base, chromatic fringe, soft float shadow.
-     The rim uses --ink so it reads in BOTH themes (white rims vanish on light glass). */
-  box-shadow:
-    inset 0 0 0 1px var(--glass-rim),
-    inset 0 1px 0 color-mix(in srgb, white 55%, transparent),
-    inset 0 -14px 28px -8px rgba(0, 0, 0, 0.2),
-    inset 0 -1px 0 color-mix(in srgb, white 12%, transparent),
-    inset 2px 0 2px -1px rgba(255, 120, 140, 0.15),
-    inset -2px 0 2px -1px rgba(120, 180, 255, 0.15),
-    0 12px 32px -8px rgba(0, 0, 0, 0.25);
-}
-
-/* Full-bleed glass bars (header, footer): no rim ring, no top hairline —
-   on an edge-to-edge bar they read as borders. Thin frost + light tint on both
-   so the dot networks behind them (hero mesh, Contact+Footer mesh) stay visible
-   through the glass; full-frost .glass turns a bar into a plain white band. */
-header.glass,
-footer.glass {
-  box-shadow:
-    inset 0 -14px 28px -8px rgba(0, 0, 0, 0.2),
-    inset 0 -1px 0 color-mix(in srgb, white 12%, transparent),
-    inset 2px 0 2px -1px rgba(255, 120, 140, 0.15),
-    inset -2px 0 2px -1px rgba(120, 180, 255, 0.15),
-    0 12px 32px -8px rgba(0, 0, 0, 0.25);
-  -webkit-backdrop-filter: blur(1.5px) saturate(140%);
-  backdrop-filter: blur(1.5px) saturate(140%);
-  /* Chromium: liquid wobble with light frost (see #liquid-glass-soft in Header.astro) */
-  backdrop-filter: url(#liquid-glass-soft);
-  background:
-    radial-gradient(120% 100% at 50% -30%, rgba(255, 255, 255, 0.06), transparent 55%),
-    linear-gradient(115deg, rgba(255, 255, 255, 0.05), transparent 50%),
-    var(--glass-tint-soft);
-}
-
-/* Header: a touch more frost than the footer so the hero headline scrolling
-   under the bar stays calm while the mesh still reads through. */
-header.glass {
-  -webkit-backdrop-filter: blur(4px) saturate(150%);
-  backdrop-filter: blur(4px) saturate(150%);
-  backdrop-filter: url(#liquid-glass-header);
-}
-
-/* `relative` lives here instead of the markup so the footer never matches the
-   .glass.relative chip rules (lens filter + hover veil). Header stays sticky. */
-footer.glass {
-  position: relative;
-}
-
-/* Chips (nav links + icon buttons) get the edge-lens variant: displacement is
-   mapped to a frame — strong at the rounded rim, zero across the middle —
-   instead of the bar's global wobble. Higher specificity wins in Chromium;
-   Safari/Firefox drop the declaration and keep the .glass fallback chain. */
-.glass.relative {
-  backdrop-filter: url(#liquid-glass-lens);
-}
-
-/* Interactive chips: Apple-style material states — the glass itself brightens
-   on hover and sinks slightly on press. Bars (header/footer) are excluded
-   (they are .glass without .relative). */
-.glass.relative {
-  transition: transform 0.15s ease;
-}
-.glass.relative::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: rgba(255, 255, 255, 0.14);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-}
-.glass.relative:hover::before {
-  opacity: 1;
-}
-.glass.relative:active {
-  transform: scale(0.97);
-}
-@media (prefers-reduced-motion: reduce) {
-  .glass.relative {
-    transition: none;
-  }
-  .glass.relative:active {
-    transform: none;
-  }
-}
-
-/* Gliding sheen: removed — no pointer-following highlight on any glass surface. */
+/* ---------- Buttons & links ---------- */
 
 .btn {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  border: 2px solid var(--border-soft);
-  border-radius: var(--radius);
-  box-shadow: 4px 4px 0 0 var(--shadow-soft);
-  padding: 0.8rem 1.4rem;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 0 var(--ink);
+  padding: 0.75rem 1.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--ink);
   background: var(--surface);
   text-decoration: none;
-  /* `translate`, not `transform`: hover uses translate (transform is owned by
-     .reveal), so the list must name translate or the raise snaps */
-  transition: translate 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    translate 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.1s ease,
+    color 0.1s ease;
 }
 .btn:hover {
-  /* `translate`, not `transform`: .reveal owns transform (scroll-in), so hover
-     must not fight it — translate is a separate property and composes freely */
   translate: -2px -2px;
-  box-shadow: 6px 6px 0 0 var(--shadow-soft);
+  box-shadow: 7px 7px 0 0 var(--ink);
 }
 .btn:active {
   translate: 3px 3px;
-  box-shadow: 0 0 0 0 var(--shadow-soft);
+  box-shadow: 0 0 0 0 var(--ink);
 }
 .btn-primary {
   background: var(--accent);
   color: var(--accent-ink);
 }
-.btn-sm {
-  padding: 0.5rem 0.9rem;
-  font-size: 0.85rem;
+.btn > span[aria-hidden="true"] {
+  display: inline-block;
+  transition: translate 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* Square icon-only buttons (theme / language): .btn material, size from utilities */
+.btn:hover > span[aria-hidden="true"] {
+  translate: 3px 0;
+}
+.btn-sm {
+  padding: 0.45rem 0.7rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-size: 0.68rem;
+  box-shadow: 3px 3px 0 0 var(--ink);
+}
+.btn-sm:hover {
+  box-shadow: 5px 5px 0 0 var(--ink);
+}
 .btn-icon {
   padding: 0;
 }
+.btn-primary.btn-icon {
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 0 var(--accent);
+}
+.btn-primary.btn-icon:hover {
+  box-shadow: 5px 5px 0 0 var(--accent);
+}
+.btn-primary.btn-icon:active {
+  box-shadow: 0 0 0 0 var(--accent);
+}
+.site-footer .btn-primary.btn-icon {
+  border-color: var(--bg);
+}
 
-/* ---------- Contact dropdown (details + radio group) ---------- */
-/* Native select popup height can't be capped, so the panel is a scrollable
-   custom list; radios named "need" keep the plain-FormData submit script. */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--accent);
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+  transition:
+    translate 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.1s ease,
+    color 0.1s ease;
+}
+.nav-link:hover {
+  background: var(--ink);
+  color: var(--bg);
+  translate: -2px -2px;
+  box-shadow: 5px 5px 0 0 var(--accent);
+}
+.nav-link:active {
+  translate: 2px 2px;
+  box-shadow: 0 0 0 0 var(--accent);
+}
+
+.contact-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.form-status {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.form-status:empty {
+  display: none;
+}
+
+/* ---------- Surfaces ---------- */
+
+.frame {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+input.frame:focus,
+textarea.frame:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+#contact input.frame,
+#contact textarea.frame {
+  min-height: 2.75rem;
+}
+#contact .frame {
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#contact .frame:focus-within {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 0 var(--accent);
+  translate: -2px -2px;
+}
+/* The summary is the field; the panel must not inherit the details frame. */
+#contact .dd.frame {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  translate: none;
+}
+#contact .dd.frame:focus-within {
+  box-shadow: none;
+  translate: none;
+}
+#contact .dd summary {
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 0 var(--accent);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#contact .dd:focus-within summary {
+  box-shadow: 4px 4px 0 0 var(--accent);
+  translate: -2px -2px;
+}
+#contact .dd[open] summary {
+  box-shadow: none;
+  translate: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #contact .frame,
+  #contact .dd summary {
+    transition: none;
+  }
+}
+
+.card {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 0 var(--ink);
+}
+
+/* Tinted cards keep their bright face and dark ink in both themes. */
+.card-tint {
+  color: var(--card-ink);
+  transition:
+    translate 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+    rotate 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-tint:hover {
+    translate: -2px -2px;
+    box-shadow: 8px 8px 0 0 var(--ink);
+  }
+  #products .card-tint:hover {
+    rotate: -1deg;
+  }
+}
+.card-tint .muted {
+  color: #111111;
+}
+.card-tint .chip,
+.card-tint .frame {
+  border-color: #111111;
+  background: #fffdf7;
+  color: #111111;
+}
+
+#services .card:nth-child(4n + 1) {
+  background: var(--coral);
+}
+#services .card:nth-child(4n + 2) {
+  background: var(--blue);
+}
+#services .card:nth-child(4n + 3) {
+  background: var(--mint);
+}
+#services .card:nth-child(4n) {
+  background: var(--amber);
+}
+
+#products .card:nth-child(3n + 1) {
+  background: var(--coral);
+}
+#products .card:nth-child(3n + 2) {
+  background: var(--amber);
+}
+#products .card:nth-child(3n) {
+  background: var(--mint);
+}
+
+.card .btn {
+  box-shadow: 4px 4px 0 0 #111111;
+}
+.card .btn:hover {
+  box-shadow: 6px 6px 0 0 #111111;
+}
+
+.chip {
+  display: inline-block;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 0.25rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--surface);
+  color: var(--ink);
+}
+.tag-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.hl {
+  background-color: var(--accent);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: left center;
+  color: var(--accent-ink);
+  padding: 0 0.18em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.rule {
+  border-top: 3px solid var(--ink);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  border-bottom: 3px solid var(--ink);
+}
+.wrap {
+  width: min(100% - 2rem, 80rem);
+  margin-inline: auto;
+}
+
+.hero-deco {
+  position: absolute;
+  z-index: -1;
+  left: 1.25rem;
+  bottom: 3rem;
+  display: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 0 var(--ink);
+  pointer-events: none;
+  will-change: translate;
+}
+@media (min-width: 1280px) {
+  .hero-deco {
+    display: block;
+  }
+}
+
+.hero-title {
+  font-size: clamp(2.25rem, 5.5vw, 4.4rem);
+}
+.hero-accent {
+  display: inline-block;
+  max-width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 0 var(--ink);
+  padding: 0 0.12em;
+  margin-block: 0.1em;
+}
+.hero-actions .btn {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .hero-actions .btn {
+    width: auto;
+  }
+}
+
+.enter {
+  animation: hero-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Scroll reveal ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal]:not(.in) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  .js [data-reveal].in {
+    animation: reveal-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards;
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Marquee ---------- */
+
+.marquee {
+  overflow: hidden;
+  position: relative;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  padding-block: 0.5rem;
+  animation: marquee 60s linear infinite;
+}
+.marquee-row--reverse .marquee-track {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-track > span {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  margin-right: 1.5rem;
+}
+.marquee-track > .marquee-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--bg);
+  border: 2px solid var(--bg);
+  border-radius: 0;
+  color: var(--ink);
+  margin-right: 1.25rem;
+}
+.marquee-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Mikki mascot ---------- */
+
+.mikki-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  box-shadow: 3px 3px 0 0 var(--ink);
+}
+.mikki-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mikki-tile--sm {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.15rem;
+}
+
+/* ---------- Chat (hero card + floating widget) ---------- */
+
+.chat-card {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 8px 8px 0 0 var(--ink);
+  overflow: hidden;
+}
+.chat-head {
+  border-bottom: 3px solid var(--ink);
+}
+.chat-foot {
+  border-top: 3px solid var(--ink);
+  background: var(--surface);
+}
+.chat-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.chat-suggest-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.4rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+}
+.chat-suggest-btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.chat-live .chat-suggest {
+  display: none;
+}
+.chat-demo {
+  display: flex;
+  flex-direction: column;
+  height: min(32rem, calc(100dvh - 7rem));
+}
+.chat-msgs {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.85rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-2);
+}
+.chat-bubble {
+  max-width: 85%;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.chat-new {
+  animation: bubble-in 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.chat-bot {
+  justify-self: start;
+  background: var(--surface);
+  color: var(--ink);
+}
+.chat-user {
+  justify-self: end;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.chat-typing {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.7rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+}
+.chat-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  background: var(--ink);
+  animation: chat-dot-pulse 1s infinite;
+}
+.chat-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.chat-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes chat-dot-pulse {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+
+.chat-live .chat-msgs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.chat-live .chat-user {
+  align-self: flex-end;
+}
+.chat-live .chat-bubble a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+#hero-chat > header {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#hero-chat.dragging > header {
+  cursor: grabbing;
+}
+#hero-chat .drag-grip {
+  flex: none;
+  width: 12px;
+  height: 18px;
+  opacity: 0.55;
+  background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 5px);
+}
+#hero-chat.dragging .drag-grip {
+  opacity: 0.9;
+}
+
+/* ---------- Contact dropdown ---------- */
+
 .dd {
   position: relative;
 }
@@ -567,9 +995,12 @@ footer.glass {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   cursor: pointer;
   list-style: none;
+  background: var(--surface);
+  color: var(--ink);
 }
 .dd summary::-webkit-details-marker {
   display: none;
@@ -583,36 +1014,43 @@ footer.glass {
 .dd summary::after {
   content: "▾";
   flex: none;
-  color: var(--muted);
+  color: var(--ink);
   transition: rotate 0.15s ease;
 }
 .dd[open] summary::after {
   rotate: 180deg;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dd[open] .dd-list {
+  animation: dd-in 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes dd-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 .dd-list {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: -2px;
-  right: -2px;
-  z-index: 30;
-  max-height: 260px; /* short panel: scrolls, never the OS popup wall */
+  position: relative;
+  margin-top: -2px;
+  max-height: 260px;
   overflow-y: auto;
-  padding: 0.35rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
-  border-radius: var(--radius);
-  /* Glass face with a thin contour edge — same treatment as the .card wrapper
-     (1px faint rim, no hard offset shadow) */
-  background:
-    radial-gradient(120% 100% at 50% -30%, rgba(255, 255, 255, 0.22), transparent 55%),
-    var(--glass-tint);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  padding: 0.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 0 var(--accent);
 }
 .dd-group + .dd-group,
 .dd-group + .dd-opt {
-  border-top: 1px solid var(--border-soft);
-  margin-top: 0.25rem;
-  padding-top: 0.25rem;
+  border-top: 2px solid var(--ink);
+  margin-top: 0.3rem;
+  padding-top: 0.3rem;
 }
 .dd-head {
   padding: 0.2rem 0.5rem;
@@ -626,8 +1064,9 @@ footer.glass {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   padding: 0.3rem 0.5rem;
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: 0;
   font-weight: 500;
   cursor: pointer;
 }
@@ -638,566 +1077,177 @@ footer.glass {
   accent-color: var(--accent);
 }
 
-.chip {
-  display: inline-block;
-  border: 2px solid var(--border-soft);
-  border-radius: var(--radius);
-  padding: 0.3rem 0.7rem;
+/* ---------- Principles ---------- */
+
+.principles-band {
+  --grid-line: rgba(244, 241, 232, 0.08);
+  background-color: #1b1b1a;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--bg);
+  border-bottom: 3px solid var(--ink);
+}
+:root[data-theme="dark"] .principles-band {
+  --grid-line: rgba(17, 17, 17, 0.09);
+  background-color: #eaeae6;
+}
+.principles-band .muted {
+  color: var(--bg);
+  opacity: 0.82;
+}
+.principles-band .display strong,
+.principles-band .display b {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--bg), var(--bg));
+  color: var(--ink);
+}
+
+.principle-step {
+  position: relative;
+}
+.principle-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: -1.85rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  translate: -50% 0;
+  rotate: 90deg;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='3'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 1rem no-repeat;
+  border: 2px solid var(--accent-ink);
+  box-shadow: 2px 2px 0 0 var(--accent-ink);
+}
+@media (min-width: 768px) {
+  .principle-step:not(:last-child)::after {
+    left: auto;
+    top: 50%;
+    bottom: auto;
+    right: -1.85rem;
+    translate: 0 -50%;
+    rotate: 0deg;
+  }
+}
+.principle-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 0 var(--accent);
+}
+.principle-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.45rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 800;
 }
-
-.tag-accent {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--ink);
-  /* Sticker tilt: hung slightly crooked, straightens on press */
-  rotate: -2deg;
-  transition: rotate 0.12s ease;
-}
-.tag-accent:hover {
-  rotate: 0deg;
-}
-
-/* Highlighter marker: accent swatch behind a key phrase, hung slightly
-   crooked like a marker stroke on a magazine page */
-.hl {
-  background: var(--accent);
-  color: var(--accent-ink);
-  padding: 0 0.25em;
-  rotate: -1deg;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-/* Editorial kicker: mono uppercase label with a full-width ink rule,
-   like a journal section head. Carries the section number from i18n labels. */
-.kicker {
+.principle-art {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  color: var(--kicker);
+  justify-content: center;
+  min-height: 10rem;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+}
+.principle-art svg {
+  width: 100%;
+  max-width: 14rem;
+  height: auto;
+  display: block;
+}
+.principle-art .accent {
+  fill: var(--accent);
+  stroke: var(--accent-ink);
+}
+.principle-caption {
+  margin-top: 1rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-.kicker::after {
-  content: "";
-  flex: 1;
-  border-top: 2px solid var(--rule-faint);
+  letter-spacing: 0.04em;
 }
 
-/* Drop cap: display-serif initial, two-ish lines deep */
-.dropcap::first-letter {
-  font-family: var(--font-display);
-  float: left;
-  font-size: 3.4em;
-  line-height: 0.78;
-  padding-right: 0.12em;
-}
+/* ---------- About facts ---------- */
 
-/* Even-numbered sections (02, 04, 06): the numbered kicker line mirrors —
-   rule first, label text on the right. Title and copy stay left. */
-.head-right {
-  flex-direction: row-reverse;
+.fact {
+  border: 3px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 0 var(--ink);
+  padding: 1.25rem;
 }
-
-.display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.01em;
-}
-/* Emphasis inside a display heading: Instrument Serif ships 400 only, so this
-   renders as the browser's synthetic bold — a heavier cut of the same serif. */
-.display strong,
-.display b {
-  font-weight: 700;
-}
-
-.mono {
+.fact-label {
   font-family: var(--font-mono);
-}
-
-.muted {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.rule {
-  border-top: 2px solid var(--rule);
-}
+/* ---------- Footer ---------- */
 
-/* ---------- Marquee ---------- */
-
-.marquee {
-  overflow: hidden;
-  /* Sits above the seam glow in Services so the glow reads as behind the band,
-     spilling into the hero above and the services section below */
-  position: relative;
-  z-index: 1;
-  border-block: 2px solid var(--ink);
-  background: var(--accent);
-  color: var(--accent-ink);
+.site-footer {
+  background: var(--ink);
+  color: var(--bg);
 }
-.marquee-track {
-  display: flex;
-  /* margin-right on children, not gap: gap between items only means -50% lands
-     half a gap short — a visible jump every loop. Child margin keeps the loop exact. */
-  width: max-content;
-  padding-block: 0.65rem;
-  /* width per row ~doubled (28 items vs 15); duration scales with it to keep
-     the same px/s speed */
-  animation: marquee 60s linear infinite;
+.site-footer .muted {
+  color: var(--bg);
+  opacity: 0.8;
 }
-.marquee-row--reverse .marquee-track {
-  animation-direction: reverse;
-}
-.marquee-track > span {
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 2px solid var(--bg);
+  box-shadow: 3px 3px 0 0 var(--accent);
+  padding: 0.4rem 0.6rem;
   font-family: var(--font-mono);
+  font-size: 0.64rem;
   font-weight: 700;
-  font-size: 0.85rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  /* owns the inter-item spacing (replaces flex gap) */
-  margin-right: 2.5rem;
+  color: var(--bg);
+  text-decoration: none;
+  transition:
+    translate 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.1s ease,
+    color 0.1s ease;
 }
-.marquee-track > .marquee-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.45rem 1rem;
-  background: var(--surface-2);
-  border: 2px solid var(--border-soft);
-  border-radius: 999px;
-  /* pill carries its own text color: band sets --accent-ink, which vanishes on the dark pill */
+.footer-link:hover {
+  background: var(--bg);
   color: var(--ink);
-  /* 0-size shadow at rest so box-shadow interpolates cleanly (same trick as .card) */
-  box-shadow: 0 0 0 0 var(--shadow-soft);
-  transition: translate 0.12s ease, box-shadow 0.12s ease;
-}
-.marquee-pill:hover {
-  /* same raise as .btn; translate (not transform) so the track's animated
-     transform is untouched */
   translate: -2px -2px;
-  box-shadow: 4px 4px 0 0 var(--shadow-soft);
+  box-shadow: 5px 5px 0 0 var(--accent);
 }
-.marquee-icon {
-  width: 1.35rem;
-  height: 1.35rem;
-  flex: none;
+.footer-link:active {
+  translate: 2px 2px;
+  box-shadow: 0 0 0 0 var(--accent);
 }
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
+@media (max-width: 1023px) {
+  .footer-link {
+    padding: 0.6rem 0.7rem;
   }
-}
-
-/* ---------- Hero chatbot visualization ---------- */
-
-/* Decorative chat mockup on a one-shot 12s CSS timeline: bubbles fade in one
-   by one, the typing pill crossfades into the final reply, and the full thread
-   stays on screen. Only a page refresh replays it. Bubbles keep their layout
-   space (opacity/translate only), so the card never reflows. */
-/* Hero chat card: same glass face AND filter as the floating chat panel
-   (.glass/.glass.relative — nothing overridden here) under a neo-brutalist
-   frame — rim + hard block shadow. Only the message input carries the
-   neumorphic press-in when focused; the card/panel surface never sinks on
-   hover, click or focus. Only the *background* is glass: the border, block
-   shadow and bubbles stay solid so the brutalist structure and text contrast
-   survive. */
-.chat-card {
-  border-radius: var(--radius);
-  /* Same contour as a .card (services): 1px --card-edge ring + hard block
-     shadow, no glass rim/specular. The face never sinks — only the message
-     input carries the press-in. */
-  box-shadow:
-    inset 0 0 0 1px var(--card-edge),
-    5px 5px 0 0 var(--shadow-soft);
-}
-/* Draggable hero card: the header is the handle. `translate` is a separate
-   property, so it composes with the reveal transform and the chip press-scale
-   instead of fighting them. touch-action keeps touch drags from scrolling. */
-#hero-chat > header {
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-#hero-chat.dragging > header {
-  cursor: grabbing;
-}
-#hero-chat .drag-grip {
-  flex: none;
-  width: 12px;
-  height: 18px;
-  opacity: 0.4;
-  background: radial-gradient(currentColor 1.3px, transparent 1.4px) 0 0 / 6px 6px;
-}
-#hero-chat.dragging .drag-grip {
-  opacity: 0.85;
-}
-/* The hero card is a surface, not a chip: no hover veil (it would white out
-   the mesh the glass is meant to show) and no press-scale — the input focus
-   owns the press-in. */
-#hero-chat::before {
-  content: none;
-}
-.chat-card.glass.relative:active {
-  transform: none;
-}
-.chat-demo {
-  /* Identical anatomy to #chat-panel: no container padding — header, log and
-     form carry their own (px-4 py-3 / px-4 py-3 / p-3), same as the widget. */
-  display: flex;
-  flex-direction: column;
-  /* Same size formula as #chat-panel; .chat-msgs scrolls, the card never grows */
-  height: min(36rem, calc(100dvh - 7rem));
-}
-.chat-msgs {
-  /* Flex child of .chat-demo: fills leftover card height. Content anchors to
-     the top — the first message sits flush under the header and the thread
-     grows downward like a real chat (live messages append below). */
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  flex: 1 1 auto;
-  min-height: 0;
-  /* Same scroll area as #chat-log: px-4 py-3, always scrollable */
-  padding: 0.75rem 1rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.chat-bubble {
-  max-width: 85%;
-  padding: 0.5rem 0.8rem;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  border-radius: var(--radius);
-  opacity: 0;
-  animation: chat-cycle 12s linear forwards;
-}
-.chat-bot {
-  justify-self: start;
-  border-bottom-left-radius: 4px;
-  /* Neutral raised chip: near-white on light, near-black on dark, with a thin
-     neutral edge — the bubble palette of a stock chat UI, not the warm card */
-  background: var(--bubble-bot);
-  border: 1px solid var(--bubble-bot-edge);
-}
-.chat-user {
-  justify-self: end;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-bottom-right-radius: 4px;
-}
-/* Typing pill and the last reply share one grid cell and crossfade mid-loop */
-.chat-typing,
-.chat-last {
-  grid-area: 3 / 1;
-}
-.chat-typing {
-  justify-self: start;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0.7rem 0.8rem;
-  border-radius: var(--radius);
-  /* Same chip as the bot bubbles */
-  background: var(--bubble-bot);
-  border: 1px solid var(--bubble-bot-edge);
-  animation-name: chat-typing;
-}
-.chat-typing i {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--muted);
-  /* Same bounce as the floating panel's typing dots (its chat-dot keyframes) */
-  animation: chat-dot-pulse 1s infinite;
-}
-.chat-typing i:nth-child(2) { animation-delay: 0.15s; }
-.chat-typing i:nth-child(3) { animation-delay: 0.3s; }
-.chat-user  { animation-name: chat-b1; }
-.chat-msgs > .chat-bot:not(.chat-last) { animation-name: chat-b2; }
-.chat-last  { animation-name: chat-b3; }
-
-@keyframes chat-b1 {
-  0%, 4% { opacity: 0; translate: 0 8px; }
-  7%, 100% { opacity: 1; translate: 0 0; }
-}
-@keyframes chat-b2 {
-  0%, 14% { opacity: 0; translate: 0 8px; }
-  18%, 100% { opacity: 1; translate: 0 0; }
-}
-@keyframes chat-typing {
-  0%, 24% { opacity: 0; }
-  28%, 48% { opacity: 1; }
-  52%, 100% { opacity: 0; }
-}
-@keyframes chat-b3 {
-  0%, 52% { opacity: 0; translate: 0 8px; }
-  56%, 100% { opacity: 1; translate: 0 0; }
-}
-@keyframes chat-dot-pulse {
-  0%, 60%, 100% { transform: none; }
-  30% { transform: translateY(-4px); }
-}
-
-/* Live mode: once the visitor focuses the input or sends a message, the demo
-   timeline stops, the demo bubbles become static history and real messages
-   flow in a scrollable column. Appended bubbles reuse .chat-bubble styles. */
-.chat-live .chat-msgs {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.chat-live .chat-bubble {
-  animation: none;
-  opacity: 1;
-  translate: none;
-}
-.chat-live .chat-user {
-  align-self: flex-end;
-}
-.chat-live .chat-demo-typing {
-  display: none;
-}
-/* WhatsApp handoff links inside appended bubbles */
-.chat-live .chat-bubble a {
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-/* ---------- Scroll reveal (IO fallback in JS) ---------- */
-
-.js .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
-}
-.js .reveal.in {
-  opacity: 1;
-  transform: none;
-}
-/* Cards: .js .reveal overrides .card's transition wholesale, killing the hover
-   transition. Re-declare with both so reveal keeps animating AND hover does too. */
-.js .card.reveal {
-  transition:
-    opacity 0.55s ease,
-    transform 0.55s ease,
-    scale 0.12s ease,
-    box-shadow 0.12s ease,
-    background-color 0.12s ease;
-}
-/* Same problem for buttons: .js .reveal's transition would make hover snap
-   and drop box-shadow from the transition list entirely */
-.js .btn.reveal {
-  transition:
-    opacity 0.55s ease,
-    transform 0.55s ease,
-    translate 0.12s ease,
-    box-shadow 0.12s ease;
-}
-/* And for the hero chat card: reveal fade only — the card surface never sinks,
-   the input's press-in transition lives on the input itself. */
-.js .chat-card.reveal {
-  transition:
-    opacity 0.55s ease,
-    transform 0.55s ease;
-}
-
-/* ---------- Scroll-driven timeline line (OwnAi steps) ---------- */
-
-/* Native view() timeline on the block wrapper: the accent overlay draws left to
-   right with scroll-down and retracts on scroll-up. Pure CSS, no JS. The wrapper
-   (not the 2px line) is the timeline subject, otherwise the range is 2px long.
-   Unsupported browsers keep the full accent line (no @supports match). */
-.timeline {
-  view-timeline-name: --timeline;
-  view-timeline-axis: block;
-}
-.timeline-fill {
-  display: none; /* mobile line is vertical — horizontal fill would read wrong */
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  transform-origin: left center;
-}
-@media (min-width: 48rem) {
-  .timeline-fill {
-    display: block;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .timeline-fill {
-      /* shorthand first: it resets animation-timeline/-range to auto */
-      animation: timeline-fill linear both;
-      animation-timeline: --timeline;
-      animation-range: cover 20% cover 70%;
-    }
-  }
-}
-@keyframes timeline-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* Checkpoint: the whole step wakes as the line tip reaches its dot (JS toggles
-   .is-reached on the <li>, md+ only). Resting changes ride transitions so
-   scroll-up winds them down; spring easing overshoots so the hit pops, and the
-   dot fires a one-shot ring burst. Staggered dot → number → title → copy.
-   Glow uses literal rgba — the minifier collapses color-mix(var(), transparent)
-   to an opaque color (see --glass-tint note). Accent literal: #5b7cff. */
-.step-dot {
-  transition:
-    opacity 0.25s ease,
-    scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.3s ease;
-}
-/* Impact ring: expands past the dot and fades. Pseudo is positioned against the
-   dot, so it adds no layout and never clips the copy. */
-.step-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 999px;
-  border: 2px solid var(--accent);
-  opacity: 0;
-  pointer-events: none;
-}
-@keyframes dot-ring {
-  from {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(3.6);
-  }
-}
-@media (min-width: 48rem) {
-  .js .step-dot,
-  .js .step p {
-    opacity: 0.4;
-  }
-  /* The number is an inline span; scale/translate are ignored on non-replaced
-     inline boxes, so it must be inline-block or nothing moves. */
-  .step .mono {
-    display: inline-block;
-    transition:
-      scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s,
-      text-shadow 0.3s ease 0.05s;
-  }
-  .step h3 {
-    position: relative;
-    display: inline-block;
-    transition: translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s;
-  }
-  .js .step h3 {
-    translate: 0 6px;
-  }
-  .step h3::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -0.25rem;
-    height: 3px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s;
-  }
-  .step p {
-    transition:
-      opacity 0.3s ease 0.18s,
-      translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.18s;
-  }
-  .js .step p {
-    translate: 0 10px;
-  }
-  .js .step.is-reached .step-dot {
-    opacity: 1;
-    scale: 1.4;
-    box-shadow:
-      0 0 0 4px rgba(91, 124, 255, 0.25),
-      0 0 16px rgba(91, 124, 255, 0.6);
-  }
-  .js .step.is-reached .mono {
-    scale: 1.15;
-    text-shadow: 0 0 14px rgba(91, 124, 255, 0.7);
-  }
-  .js .step.is-reached h3 {
-    translate: 0 0;
-  }
-  .js .step.is-reached h3::after {
-    transform: scaleX(1);
-  }
-  .js .step.is-reached p {
-    opacity: 1;
-    translate: 0 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .js .step.is-reached .step-dot::after {
-      animation: dot-ring 0.65s cubic-bezier(0.2, 0.7, 0.3, 1) 0.05s both;
-    }
-  }
-}
-
-/* Closing line: only the accent chip's background wipes in left → right with
-   scroll (marker-drawn). The text itself is untouched: it is neither clipped
-   nor moved — the accent is painted as a background-image whose width animates,
-   instead of the .hl background-color. */
-.note-lit {
-  view-timeline-name: --note;
-  view-timeline-axis: block;
-}
-.note-lit .hl {
-  /* snug inline edges: .hl's 0.25em padding + the word space around the chip
-     read as a double gap; the side padding alone is now near zero */
-  padding-inline: 0.05em;
-  /* Base state (no scroll-timeline support): full marker, accent-ink text.
-     The wipe animates the text color along with the background, because the
-     phrase starts on the page background (needs --ink) and ends on the accent
-     (needs --accent-ink) — a fixed color fails one of the two in one theme. */
-  color: var(--accent-ink);
-  background-color: transparent;
-  background-image: linear-gradient(var(--accent), var(--accent));
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 100% 100%;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .note-lit .hl {
-      animation: hl-wipe linear both;
-      animation-timeline: --note;
-      /* no delay: starts as soon as the block enters, unlike the timeline
-         line/dots which hold until the section is well into view */
-      animation-range: cover 0% cover 30%;
-    }
-  }
-}
-@keyframes hl-wipe {
-  from {
-    background-size: 0% 100%;
+  .footer-link:hover {
+    background: var(--bg);
     color: var(--ink);
-  }
-  to {
-    background-size: 100% 100%;
-    color: var(--accent-ink);
   }
 }
 
@@ -1208,56 +1258,359 @@ footer.glass {
   .marquee-track {
     animation: none;
   }
-  .reveal {
-    opacity: 1;
-    transform: none;
+  .theme-toggle.theme-pop,
+  .mobile-nav:not([hidden]),
+  .mobile-nav:not([hidden]) a,
+  .chat-new,
+  .service-dialog[open],
+  .dd[open] .dd-list {
+    animation: none;
+  }
+  .service-dialog::backdrop {
+    animation: none;
+  }
+  .js [data-reveal] strong,
+  .js [data-reveal] .hl {
     transition: none;
+    background-size: 100% 100%;
+  }
+  .site-header,
+  .card-tint,
+  .service-chip .marquee-icon,
+  .btn > span[aria-hidden="true"] {
+    transition: none;
+  }
+  .enter {
+    animation: none;
+    opacity: 1;
+    translate: none;
   }
   .btn,
   .btn:hover,
   .btn:active,
-  .marquee-pill,
-  .marquee-pill:hover,
-  #services .frame,
-  #services .frame:hover {
+  .brand,
+  .brand:hover,
+  .brand:active,
+  .nav-link,
+  .nav-link:hover,
+  .mobile-nav a {
     transform: none;
     translate: none;
   }
   .dd summary::after {
     transition: none;
   }
-  .tag-accent,
-  .tag-accent:hover {
-    transition: none;
-  }
-  .chat-bubble {
-    animation: none;
-    opacity: 1;
-    translate: none;
-  }
   .chat-typing {
     display: none;
   }
-  .card,
-  .card:hover {
-    scale: none;
-  }
-  .step-dot,
-  .step .mono,
-  .step h3,
-  .step p {
+  .chat-card {
     transition: none;
   }
-  .chat-card,
-  .js .chat-card.reveal,
-  #chatbot .frame,
-  #chatbot .frame:focus,
-  #hero-chat .frame,
-  #hero-chat .frame:focus {
-    transition: none;
+}
+
+/* ---------- Services: clickable chips + detail dialog ---------- */
+
+.service-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    translate 0.1s ease,
+    rotate 0.14s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.1s ease;
+}
+.service-chip .marquee-icon {
+  transition:
+    rotate 0.14s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.14s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .service-chip:hover {
+    rotate: -2deg;
   }
-  #chatbot .frame:focus,
-  #hero-chat .frame:focus {
-    scale: none;
+  .service-chip:hover .marquee-icon {
+    rotate: -10deg;
+    translate: 0 -1px;
   }
+}
+.service-chip:hover {
+  translate: -2px -2px;
+  box-shadow: 3px 3px 0 0 #111111;
+}
+.service-chip:active {
+  translate: 1px 1px;
+  box-shadow: 0 0 0 0 #111111;
+}
+
+.service-dialog {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: 88svh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 8px 8px 0 0 var(--ink);
+}
+.service-dialog[open] {
+  animation: dialog-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.service-dialog::backdrop {
+  background: rgb(17 17 17 / 0.62);
+  animation: backdrop-in 0.18s ease both;
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-dialog[open] .sd-step {
+    animation: step-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .service-dialog[open] .sd-step:nth-of-type(1) {
+    animation-delay: 60ms;
+  }
+  .service-dialog[open] .sd-step:nth-of-type(2) {
+    animation-delay: 150ms;
+  }
+  .service-dialog[open] .sd-step:nth-of-type(3) {
+    animation-delay: 240ms;
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.sd-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--surface);
+  border-bottom: 2px solid var(--ink);
+}
+.sd-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sd-close {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border-width: 2px;
+  font-size: 0.9rem;
+  line-height: 1;
+  box-shadow: 2px 2px 0 0 var(--ink);
+}
+.sd-close:hover {
+  box-shadow: 3px 3px 0 0 var(--ink);
+}
+.sd-inner {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+}
+.sd-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sd-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+}
+.sd-summary {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.sd-flow {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  padding: 0 0 0 1.75rem;
+  background: transparent;
+}
+.sd-step {
+  position: relative;
+  padding: 0.9rem 1rem 1rem;
+  border: 3px solid var(--ink);
+  background: var(--surface);
+  box-shadow: 5px 5px 0 0 var(--ink);
+}
+.sd-step:nth-child(1) {
+  background: var(--coral);
+  border-color: #111111;
+  color: #111111;
+  box-shadow: 5px 5px 0 0 #111111;
+}
+.sd-step:nth-child(2) {
+  background: var(--blue);
+  border-color: #111111;
+  color: #111111;
+  box-shadow: 5px 5px 0 0 #111111;
+}
+.sd-step:nth-child(3) {
+  background: var(--mint);
+  border-color: #111111;
+  color: #111111;
+  box-shadow: 5px 5px 0 0 #111111;
+}
+:root[data-theme="dark"] .sd-step {
+  border-color: #f4f1e8;
+  box-shadow: 5px 5px 0 0 #f4f1e8;
+}
+:root[data-theme="dark"] .sd-step::before {
+  border-color: #f4f1e8;
+}
+:root[data-theme="dark"] .sd-step:not(:last-child)::after {
+  background: #f4f1e8;
+}
+.sd-step::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 1.3975rem;
+  left: -1.5rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid #111111;
+  background: var(--accent);
+  box-shadow: 2px 2px 0 0 #111111;
+}
+.sd-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 1.7225rem;
+  bottom: -2.9725rem;
+  left: calc(-1.175rem - 1.5px);
+  width: 3px;
+  background: #111111;
+}
+.sd-step-head {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.sd-step-head::before {
+  content: "";
+  position: absolute;
+  top: calc(1.7225rem - 0.9rem - 1.5px);
+  left: -1.9rem;
+  width: 0.95rem;
+  height: 3px;
+  background: #111111;
+}
+:root[data-theme="dark"] .sd-step-head::before {
+  background: #f4f1e8;
+}
+.sd-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.15rem 0.35rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.sd-label {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #111111;
+}
+.sd-label-problem {
+  background: var(--amber);
+}
+.sd-label-solution {
+  background: var(--mint);
+}
+.sd-label-goals {
+  background: var(--blue);
+}
+.sd-goals-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.sd-goals-list li {
+  display: flex;
+  gap: 0.5rem;
+}
+.sd-goals-list li::before {
+  content: "→";
+  flex: none;
+  font-family: var(--font-mono);
+  font-weight: 800;
+}
+.sd-cta {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+.sd-cta:hover > span[aria-hidden="true"] {
+  translate: none;
+}
+.sd-cta > span[aria-hidden="true"] {
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1;
 }

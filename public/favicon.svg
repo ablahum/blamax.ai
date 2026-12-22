@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#1e40d8"/>
-  <text x="32" y="48" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="44" text-anchor="middle" fill="#f4f1ea">b</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mikir.ai">
+  <title>Mikir.ai — dark-tile</title>
+  <rect width="64" height="64" rx="14" fill="#0b0c10"/>
+  <g transform="matrix(0.045805 0 0 -0.045805 7.2743 51.8632)">
+    <path d="M277.083984375 322.06689453125L383.787 170L531.140 170L637.8427734375 322.06689453125L676.9287109375 0H882.998046875L761.67724609375 735L457.46337890625 332.11962890625L153.24951171875 735L31.9287109375 0H237.998046875Z" transform="matrix(1.18 0 0 1.18 0 0)" fill="#efede3"/>
+    <path d="M362.711 118.180 L429.573 81.181 L439.642 40.165 L452.248 64.373 L493.924 41.539 L485.547 22.670 L446.222 3.880 L422.358 9.244 Z" fill="#c7f36a"/>
+    <path d="M716.896 118.180 L650.033 81.181 L639.964 40.165 L627.358 64.373 L585.682 41.539 L594.059 22.670 L633.384 3.880 L657.248 9.244 Z" fill="#c7f36a"/>
+  </g>
 </svg>

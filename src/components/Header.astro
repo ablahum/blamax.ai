@@ -11,109 +11,75 @@ interface Props {
 }
 
 const { locale, t, langSwitch, langHref } = Astro.props;
+const homeHref = locale === 'en' ? '/' : '/id/';
 ---
 
-<!-- Refraction filter: smooth low-frequency noise bends the backdrop like thick glass,
-     then blurs it into frost and boosts vibrancy (saturate + brightness, like the CSS fallback). -->
-<svg aria-hidden="true" style="position:absolute;width:0;height:0">
-  <filter id="liquid-glass" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="noise"></feTurbulence>
-    <feGaussianBlur in="noise" stdDeviation="3" result="soft"></feGaussianBlur>
-    <feDisplacementMap in="SourceGraphic" in2="soft" scale="28" xChannelSelector="R" yChannelSelector="G" result="bent"></feDisplacementMap>
-    <feGaussianBlur in="bent" stdDeviation="12" result="frosted"></feGaussianBlur>
-    <feColorMatrix in="frosted" type="saturate" values="1.9"></feColorMatrix>
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.08"></feFuncR>
-      <feFuncG type="linear" slope="1.08"></feFuncG>
-      <feFuncB type="linear" slope="1.08"></feFuncB>
-    </feComponentTransfer>
-  </filter>
-  <!-- Edge-lens variant for small chips: the displacement map is a frame — zero across
-       the middle, ramping outward at the edges — so the rounded rim bends the backdrop
-       like a thick lens instead of the bar's global wobble. Chromium-only (same
-       parse-time fallback story as #liquid-glass). -->
-  <filter id="liquid-glass-lens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-    <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='x' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='rgb(0,0,0)'/%3E%3Cstop offset='0.25' stop-color='rgb(128,0,0)'/%3E%3Cstop offset='0.75' stop-color='rgb(128,0,0)'/%3E%3Cstop offset='1' stop-color='rgb(255,0,0)'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='url(%23x)'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mx"></feImage>
-    <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='y' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(0,0,0)'/%3E%3Cstop offset='0.25' stop-color='rgb(0,128,0)'/%3E%3Cstop offset='0.75' stop-color='rgb(0,128,0)'/%3E%3Cstop offset='1' stop-color='rgb(0,255,0)'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='url(%23y)'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="my"></feImage>
-    <feComposite in="mx" in2="my" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="map"></feComposite>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="20" xChannelSelector="R" yChannelSelector="G" result="bent"></feDisplacementMap>
-    <feGaussianBlur in="bent" stdDeviation="8" result="frosted"></feGaussianBlur>
-    <feColorMatrix in="frosted" type="saturate" values="1.9"></feColorMatrix>
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.08"></feFuncR>
-      <feFuncG type="linear" slope="1.08"></feFuncG>
-      <feFuncB type="linear" slope="1.08"></feFuncB>
-    </feComponentTransfer>
-  </filter>
-  <!-- Footer-bar variant: minimal frost so the shared dot network stays clearly
-       readable through the glass; displacement keeps the liquid wobble.
-       Chromium-only (same parse-time fallback story as #liquid-glass). -->
-  <filter id="liquid-glass-soft" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="noise"></feTurbulence>
-    <feGaussianBlur in="noise" stdDeviation="3" result="soft"></feGaussianBlur>
-    <feDisplacementMap in="SourceGraphic" in2="soft" scale="14" xChannelSelector="R" yChannelSelector="G" result="bent"></feDisplacementMap>
-    <feGaussianBlur in="bent" stdDeviation="1.2" result="frosted"></feGaussianBlur>
-    <feColorMatrix in="frosted" type="saturate" values="1.4"></feColorMatrix>
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.04"></feFuncR>
-      <feFuncG type="linear" slope="1.04"></feFuncG>
-      <feFuncB type="linear" slope="1.04"></feFuncB>
-    </feComponentTransfer>
-  </filter>
-  <!-- Header-bar variant: a touch more frost than the footer variant so the
-       hero headline scrolling under the bar stays calm while the mesh still reads.
-       Chromium-only (same parse-time fallback story as #liquid-glass). -->
-  <filter id="liquid-glass-header" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="noise"></feTurbulence>
-    <feGaussianBlur in="noise" stdDeviation="3" result="soft"></feGaussianBlur>
-    <feDisplacementMap in="SourceGraphic" in2="soft" scale="16" xChannelSelector="R" yChannelSelector="G" result="bent"></feDisplacementMap>
-    <feGaussianBlur in="bent" stdDeviation="4" result="frosted"></feGaussianBlur>
-    <feColorMatrix in="frosted" type="saturate" values="1.5"></feColorMatrix>
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.05"></feFuncR>
-      <feFuncG type="linear" slope="1.05"></feFuncG>
-      <feFuncB type="linear" slope="1.05"></feFuncB>
-    </feComponentTransfer>
-  </filter>
-</svg>
-
-<header class="glass sticky top-0 z-50">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-    <a href="/" class="display text-2xl" style="color: var(--ink)">
-      bla<span style="color: var(--accent)">Max</span>.ai
+<header class="site-header sticky top-0 z-50">
+  <div class="wrap flex min-h-[3.75rem] items-center justify-between gap-3 py-2">
+    <a href={homeHref} class="brand" aria-label="Mikir.ai">
+      <img class="brand-logo brand-logo--light" src="/logo/mikir-ai-light.svg" width="167" height="51" alt="" />
+      <img class="brand-logo brand-logo--dark" src="/logo/mikir-ai-dark.svg" width="167" height="51" alt="" />
     </a>
 
-    <nav class="hidden items-center gap-2 lg:flex" aria-label="Main">
-      <a href="#services" class="btn btn-sm">{t.nav.services}</a>
-      <a href="#products" class="btn btn-sm">{t.nav.products}</a>
-      <a href="#ai" class="btn btn-sm">{t.nav.ai}</a>
-      <a href="#work" class="btn btn-sm">{t.nav.work}</a>
-      <a href="#about" class="btn btn-sm">{t.nav.about}</a>
-      <a href="#contact" class="btn btn-sm">{t.nav.contactUs}</a>
+    <nav class="hidden items-center gap-2 lg:flex" aria-label={t.nav.mainLabel}>
+      <a href="#services" class="nav-link">{t.nav.services}</a>
+      <a href="#products" class="nav-link">{t.nav.products}</a>
+      <a href="#principles" class="nav-link">{t.nav.principles}</a>
+      <a href="#about" class="nav-link">{t.nav.about}</a>
+      <a href="#contact" class="nav-link">{t.nav.contact}</a>
     </nav>
 
     <div class="flex items-center gap-2">
       <button
         type="button"
         data-theme-toggle
-        class="btn btn-primary btn-icon flex h-9 w-9 items-center justify-center"
+        class="theme-toggle btn btn-primary btn-sm btn-icon flex h-11 w-11 items-center justify-center"
         aria-label={t.nav.theme}
         title={t.nav.theme}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="5"></circle>
           <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path>
+        </svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
         </svg>
       </button>
       <a
         href={langHref}
-        class="btn btn-primary btn-icon flex h-9 w-9 items-center justify-center"
+        class="btn btn-primary btn-sm btn-icon flex h-11 w-11 items-center justify-center"
         aria-label={langSwitch}
         title={langSwitch}
       >
         <LangFlag locale={locale} />
       </a>
+      <button
+        type="button"
+        data-menu-toggle
+        data-label-open={t.nav.menu}
+        data-label-close={t.nav.closeMenu}
+        class="menu-toggle btn btn-primary btn-sm btn-icon h-11 w-11 items-center justify-center"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label={t.nav.menu}
+      >
+        <svg class="menu-bars" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <svg class="menu-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
     </div>
   </div>
-</header>
 
+  <div id="mobile-nav" class="mobile-nav lg:hidden" hidden>
+    <nav aria-label={t.nav.mainLabel}>
+      <a href="#services">{t.nav.services}</a>
+      <a href="#products">{t.nav.products}</a>
+      <a href="#principles">{t.nav.principles}</a>
+      <a href="#about">{t.nav.about}</a>
+      <a href="#contact">{t.nav.contact}</a>
+    </nav>
+  </div>
+</header>

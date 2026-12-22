@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://blamax.ai',
+  site: 'https://mikir.ai',
   i18n: {
     locales: ['en', 'id'],
     defaultLocale: 'en',
