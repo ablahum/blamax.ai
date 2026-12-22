@@ -1,6 +1,6 @@
 ---
 import type { Dict } from '../i18n/en';
-import { WA_NUMBER } from '../config';
+import { WA_NUMBER, EMAIL } from '../config';
 
 interface Props {
   t: Dict;
@@ -9,17 +9,17 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<section id="contact" class="relative isolate scroll-mt-20 border-t-2" style="border-color: var(--grid-line)">
-  <div class="relative mx-auto max-w-6xl px-4 py-16 md:py-24">
-    <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
-      <div class="md:self-center">
-        {/* Rule stops at the column edge, leaving the grid gap before the form card */}
-        <p class="kicker reveal">{t.contact.label}</p>
-        <h2 class="display reveal mt-5 text-[clamp(2.2rem,5.5vw,4rem)]">{t.contact.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
-        <p class="reveal muted mt-4 max-w-md leading-relaxed">{t.contact.sub}</p>
+<section id="contact" class="section-alt scroll-mt-20">
+  <div class="wrap relative py-16 md:py-24">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-6">
+      <div class="md:col-span-5">
+        <h2 class="display text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.contact.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+        <p class="muted mt-4 max-w-md leading-relaxed" data-reveal style="--reveal-delay: 60ms">
+          {t.contact.subBefore}<a class="contact-link" href={`mailto:${EMAIL}`}>{t.contact.emailLabel}</a>{t.contact.subAfter}
+        </p>
       </div>
 
-      <form id="wa-form" class="card reveal p-6" novalidate>
+      <form id="wa-form" class="card p-6 md:col-span-7" data-reveal style="--reveal-delay: 120ms">
         <!-- grid-cols-1 = minmax(0,1fr): the auto track would otherwise size to the
              min-content of the nowrap dropdown summary, blowing past the card/screen -->
         <div class="grid grid-cols-1 gap-4">
@@ -60,16 +60,17 @@ const { t } = Astro.props;
             {t.contact.fields.message}
             <textarea name="message" rows="3" class="frame mt-1 w-full px-3 py-2"></textarea>
           </label>
-          <button type="submit" class="btn btn-primary justify-center text-lg">
+          <button type="submit" class="btn btn-primary justify-center text-base">
             {t.contact.submit} <span aria-hidden="true">→</span>
           </button>
+          <p id="wa-form-status" class="form-status" role="status" aria-live="polite"></p>
         </div>
       </form>
     </div>
   </div>
 </section>
 
-<script define:vars={{ waNumber: WA_NUMBER, waHi: t.wa.contact, fName: t.contact.fields.name, fBiz: t.contact.fields.business, fNeed: t.contact.fields.need, fNeedPh: t.contact.fields.needPlaceholder }}>
+<script define:vars={{ waNumber: WA_NUMBER, waHi: t.wa.contact, fName: t.contact.msgName, fBiz: t.contact.msgBusiness, fNeed: t.contact.msgNeed, fDetail: t.contact.msgDetail, fNeedPh: t.contact.fields.needPlaceholder, statusText: t.contact.status, needError: t.contact.needError }}>
   const form = document.getElementById('wa-form');
 
   // Custom multi-select dropdown: the summary lists every checked service.
@@ -108,17 +109,27 @@ const { t } = Astro.props;
 
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const status = document.getElementById('wa-form-status');
     const data = new FormData(form);
-    const need = data.getAll('need').join(', ') || '-';
+    const needs = data.getAll('need').join(', ');
+    if (!needs) {
+      if (status) status.textContent = needError;
+      if (dd) {
+        dd.open = true;
+        dd.querySelector('.dd-sum')?.focus();
+      }
+      return;
+    }
+    if (status) status.textContent = statusText;
     const lines = [
       waHi,
       '',
       `${fName}: ${data.get('name') ?? '-'}`,
       `${fBiz}: ${data.get('business') ?? '-'}`,
-      `${fNeed}: ${need}`,
+      `${fNeed}: ${needs}`,
     ];
     const extra = String(data.get('message') ?? '').trim();
-    if (extra) lines.push('', extra);
+    if (extra) lines.push(`${fDetail}: ${extra}`);
     window.location.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
   });
 </script>

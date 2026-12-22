@@ -1,5 +1,6 @@
 ---
 import type { Dict } from '../i18n/en';
+import { WA_NUMBER } from '../config';
 
 interface Props {
   t: Dict;
@@ -8,76 +9,187 @@ interface Props {
 const { t } = Astro.props;
 
 // Chip icons, same set as the marquee. Keyed by item text because pillar items
-// stay plain strings (Contact uses them as checkbox values). en + id variants.
+// stay plain strings (Contact uses them as checkbox values). Service names stay
+// in English in both locales.
 const icons: Record<string, string> = {
-  'AI agent': 'ai-agent',
-  'AI automation': 'ai',
-  'Otomasi AI': 'ai',
-  Chatbot: 'chatbot',
-  'WhatsApp automation': 'whatsapp-automation',
-  'LLM integration': 'llm',
-  'AI document processing': 'document-processing',
-  'Pemrosesan dokumen AI': 'document-processing',
-  'Content generation': 'content-generation',
-  'Company profile': 'company-profile',
-  'Landing page': 'landing-page',
+  'Automation Workflow': 'workflow',
+  'Agentic AI': 'ai-agent',
+  'Deep Research': 'deep-research',
+  'RAG Pipeline': 'rag-pipeline',
+  'Multimodal Content Generation': 'content-generation',
+  'Human-in-the-Loop Review': 'human-review',
+  'AI Input Filter': 'ai-filter',
+  'Data Extraction & OCR': 'document-processing',
+  'Company Profile': 'company-profile',
+  'Landing Page': 'landing-page',
   'E-commerce': 'ecommerce',
-  'E-commerce / toko online': 'ecommerce',
   CMS: 'cms',
-  'Booking system': 'booking',
-  'Sistem booking': 'booking',
-  'Payment integration': 'payment',
-  'API integration': 'api-integration',
-  'Integrasi API': 'api-integration',
+  'Booking System': 'booking',
+  CRM: 'crm',
+  'Payment Gateway': 'payment',
+  'API Integration': 'api-integration',
   Dashboard: 'dashboard',
-  'Maintenance, hosting & backup': 'hosting',
-  'Monitoring & bug fixing': 'monitoring',
-  'Content management': 'content-management',
-  'Monthly reporting': 'reporting',
-  'Laporan bulanan': 'reporting',
-  'Audit & consultation': 'audit',
-  'Audit & konsultasi': 'audit',
+  'Custom Web App': 'custom-web-app',
+  'SSO & Access Control': 'sso',
+  'Website Migration': 'website-migration',
+  'ERP / POS Integration': 'erp-pos',
+  'Business Analysis & Planning': 'business-analysis',
+  'Audit & Consulting': 'audit',
+  'Security Hardening': 'security',
+  'Monitoring & Maintenance': 'monitoring',
+  'Backup & Restore': 'backup',
+  'Business Development': 'business-development',
+  'Monthly Reporting': 'reporting',
+  'Training & Handover': 'training',
+  'Cloud & AI Cost Monitoring': 'cost-monitoring',
   SEO: 'seo',
   'Local SEO': 'local-seo',
-  'AI search optimization': 'ai-search',
-  'Optimasi pencarian AI': 'ai-search',
-  'Meta / TikTok / Google Ads': 'ads',
-  'Social media management': 'social-media',
-  'Pengelolaan media sosial': 'social-media',
-  'Pixel & conversion tracking': 'tracking',
-  'Ads reporting': 'ads-reporting',
-  'Laporan iklan': 'ads-reporting',
-  'Digital advertisement': 'digital-ads',
+  'AEO & GEO': 'ai-search',
+  'Meta, TikTok & Google Ads': 'ads',
+  'Social Media Management': 'social-media',
+  'Pixel & Conversion Tracking': 'tracking',
+  'Campaign Reporting': 'ads-reporting',
+  'SWOT & POAC Analysis': 'swot',
+  'A/B Testing': 'ab-testing',
+  'Keyword Research': 'keyword-research',
+  'Conversion Optimization (CRO)': 'cro',
+  'Email & WhatsApp Marketing': 'email-marketing',
+  'Content Strategy': 'content-strategy',
+  'Reputation Management': 'reputation',
+  'Marketplace Ads': 'marketplace-ads',
 };
-// ponytail: unmapped items fall back to the generic AI icon; add a map entry
-// when a new service chip lands.
 const iconFor = (item: string) => `/icons/marquee/${icons[item] ?? 'ai'}.svg`;
+
+type Detail = { summary: string; problem: string; solution: string; goals: string[] };
+const details = t.services.details as Record<string, Detail>;
+const serviceData = Object.fromEntries(
+  t.services.pillars.flatMap((pillar) =>
+    pillar.items.map((item) => [
+      item,
+      { category: pillar.name, icon: iconFor(item), ...details[item] },
+    ]),
+  ),
+);
 ---
 
-<section id="services" class="grid-bg mx-auto max-w-6xl scroll-mt-20 px-4 py-16 md:py-24">
-  <div class="hero-glow hero-glow-tr" aria-hidden="true" style="top: -32rem; left: 50%; margin-left: calc(50vw - 42rem); right: auto; width: 56rem; height: 56rem; opacity: 0.45"></div>
-  <p class="kicker reveal">{t.services.label}</p>
-  <h2 class="display reveal mt-5 max-w-3xl text-[clamp(2.2rem,5.5vw,4rem)]">{t.services.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
-  <p class="reveal muted mt-4 max-w-2xl">{t.services.intro}</p>
+<section id="services" class="section-shell scroll-mt-20">
+  <div class="wrap py-16 md:py-24">
+    <h2 class="display max-w-3xl text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.services.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+    <p class="muted mt-4 max-w-2xl" data-reveal style="--reveal-delay: 60ms">{t.services.intro}</p>
 
-  <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-    {
-      t.services.pillars.map((pillar, i) => (
-        <article class={`card reveal p-6 ${i === 0 || i === 3 ? 'lg:col-span-2' : ''}`}>
-          <div class="flex items-baseline justify-between">
-            <h3 class="display text-3xl">{String(i + 1).padStart(2, '0')} · {pillar.name}</h3>
-          </div>
-          <p class="muted mt-1 text-sm">{pillar.desc}</p>
-          <ul class="mt-5 flex flex-wrap gap-2">
-            {pillar.items.map((item) => (
-              <li class="frame flex items-center gap-2 px-3 py-1.5 text-sm">
-                <img class="marquee-icon" src={iconFor(item)} alt="" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))
-    }
+    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        t.services.pillars.map((pillar, i) => (
+          <article class="card card-tint flex flex-col p-6" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+            <h3 class="display text-3xl">{pillar.name}</h3>
+
+            <p class="muted mt-3 text-sm leading-relaxed">{pillar.desc}</p>
+
+            <ul class="mt-5 flex flex-wrap gap-2">
+              {pillar.items.map((item) => (
+                <li>
+                  <button type="button" class="frame service-chip" data-service={item} aria-haspopup="dialog">
+                    <img class="marquee-icon" src={iconFor(item)} alt="" />
+                    {item}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
   </div>
+
+  <dialog id="service-dialog" class="service-dialog" aria-labelledby="sd-title" data-wa={WA_NUMBER} data-wa-hi={t.wa.service}>
+    <div class="sd-top">
+      <p id="sd-category" class="sd-kicker"></p>
+      <button type="button" class="btn btn-sm btn-icon sd-close" aria-label={t.services.closeLabel}>×</button>
+    </div>
+    <div class="sd-inner">
+      <div class="sd-title-row">
+        <img id="sd-icon" class="sd-icon" src="/icons/marquee/ai.svg" alt="" />
+        <h3 id="sd-title" class="display text-3xl"></h3>
+      </div>
+      <p id="sd-summary" class="sd-summary"></p>
+      <div class="sd-flow">
+        <section class="sd-step">
+          <div class="sd-step-head">
+            <p class="sd-label sd-label-problem">{t.services.problemLabel}</p>
+          </div>
+          <p id="sd-problem" class="text-sm leading-relaxed"></p>
+        </section>
+        <section class="sd-step">
+          <div class="sd-step-head">
+            <p class="sd-label sd-label-solution">{t.services.solutionLabel}</p>
+          </div>
+          <p id="sd-solution" class="text-sm leading-relaxed"></p>
+        </section>
+        <section class="sd-step">
+          <div class="sd-step-head">
+            <p class="sd-label sd-label-goals">{t.services.goalsLabel}</p>
+          </div>
+          <ul id="sd-goals" class="sd-goals-list"></ul>
+        </section>
+      </div>
+      <a id="sd-cta" class="btn btn-primary sd-cta" href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noopener">
+        {t.services.serviceCta} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="service-data" set:html={JSON.stringify(serviceData)}></script>
+  <script>
+    const dataEl = document.getElementById('service-data');
+    const dialog = document.getElementById('service-dialog') as HTMLDialogElement | null;
+    if (dataEl && dialog) {
+      const data = JSON.parse(dataEl.textContent || '{}') as Record<
+        string,
+        { category: string; icon: string; summary: string; problem: string; solution: string; goals: string[] }
+      >;
+      const setText = (id: string, text: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      document.querySelectorAll<HTMLButtonElement>('[data-service]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const item = button.dataset.service || '';
+          const d = data[item];
+          if (!d) return;
+          setText('sd-category', d.category);
+          setText('sd-title', item);
+          setText('sd-summary', d.summary);
+          setText('sd-problem', d.problem);
+          setText('sd-solution', d.solution);
+          const icon = document.getElementById('sd-icon') as HTMLImageElement | null;
+          if (icon) icon.src = d.icon;
+          const goals = document.getElementById('sd-goals');
+          if (goals) {
+            goals.replaceChildren(
+              ...d.goals.map((goal) => {
+                const li = document.createElement('li');
+                li.textContent = goal;
+                return li;
+              }),
+            );
+          }
+          const cta = document.getElementById('sd-cta') as HTMLAnchorElement | null;
+          if (cta) {
+            const wa = dialog.dataset.wa || '';
+            const hi = (dialog.dataset.waHi || '').replace('{name}', item);
+            cta.href = `https://wa.me/${wa}?text=${encodeURIComponent(hi)}`;
+          }
+          document.documentElement.style.overflow = 'hidden';
+          dialog.showModal();
+        });
+      });
+      dialog.querySelector('.sd-close')?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        document.documentElement.style.overflow = '';
+      });
+    }
+  </script>
 </section>

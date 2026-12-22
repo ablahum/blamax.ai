@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "software",
+ "category": "AI automation, software, and growth for businesses",
+ "primary": "Start on WhatsApp",
+ "rounds": 3,
+ "start": "2026-12-22T06:36:21.235Z",
+ "by": "gate.mjs --start"
+}

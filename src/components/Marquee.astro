@@ -16,7 +16,7 @@ const rows = [items.slice(0, mid), items.slice(mid)];
         {[...row, ...row].map((item) => {
           if (typeof item === 'string') return <span>{item} ✦</span>;
           return (
-            <span class="marquee-pill sheen">
+            <span class="marquee-pill">
               <img class="marquee-icon" src={item.icon} alt="" />
               {item.text}
             </span>

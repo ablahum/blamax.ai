@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-import { SITE, waLink } from '../config';
+import { SITE, waLink, N8N_CHAT_URL, EMAIL, WA_DISPLAY } from '../config';
 import Chatbot from '../components/Chatbot.astro';
-import type { Dict, } from '../i18n/en';
+import type { Dict } from '../i18n/en';
 import type { Locale } from '../i18n';
 
 interface Props {
@@ -10,48 +10,61 @@ interface Props {
   t: Dict;
   title: string;
   description: string;
-  langSwitch: string;
 }
 
-const { locale, t, title, description, langSwitch } = Astro.props;
+const { locale, t, title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url);
-const altPath = locale === 'en' ? '/id/' : '/';
+const homeUrl = new URL('/', SITE.url);
+const idUrl = new URL('/id/', SITE.url);
+const ogImage = new URL('/og.png', SITE.url);
+const ogLocale = locale === 'en' ? 'en_US' : 'id_ID';
+const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
 ---
 
 <!doctype html>
-<html lang={locale} data-theme="dark">
+<html lang={locale} data-theme="light" data-type="software" data-radius="sharp" data-buttons="solid">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#f5f0e6" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={new URL('/', SITE.url)} />
-    <link rel="alternate" hreflang="id" href={new URL('/id/', SITE.url)} />
-    <link rel="alternate" type="application/xml" href={new URL('sitemap-index.xml', SITE.url)} />
+    <link rel="alternate" hreflang="en" href={homeUrl} />
+    <link rel="alternate" hreflang="id" href={idUrl} />
+    <link rel="alternate" hreflang="x-default" href={homeUrl} />
+    <link rel="alternate" type="application/xml" title="Sitemap" href={new URL('sitemap-index.xml', SITE.url)} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.png', SITE.url)} />
+    <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={new URL('/og.png', SITE.url)} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
-    <!-- Set theme before paint to avoid flash. Dark is the default. Marks JS as available for .reveal gating. -->
+    <!-- Set theme before paint to avoid flash. Light is the default; dark is opt-in. -->
     <script is:inline>
-      document.documentElement.classList.add('js');
       try {
-        if (localStorage.getItem('theme') === 'light') {
-          document.documentElement.dataset.theme = 'light';
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
         }
       } catch {}
     </script>
@@ -59,46 +72,123 @@ const altPath = locale === 'en' ? '/id/' : '/';
       '@context': 'https://schema.org',
       '@type': 'ProfessionalService',
       name: SITE.name,
+      legalName: SITE.legalName,
       url: SITE.url,
+      logo: new URL('/favicon.svg', SITE.url),
       description,
+      email: EMAIL,
+      telephone: WA_DISPLAY,
     })} />
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">{t.a11y.skip}</a>
     <slot />
-    <Chatbot locale={locale} chat={t.chat} opening={t.hero.chat.msgs} waFallback={waLink(t.wa.contact)} />
+    <Chatbot chat={t.chat} />
+    <script
+      id="chat-config"
+      type="application/json"
+      set:html={JSON.stringify({
+        webhook: N8N_CHAT_URL,
+        locale,
+        questions: t.hero.chat.questions,
+        answers: t.hero.chat.answers,
+        closer: t.hero.chat.msgs[2],
+        rules: t.chat.rules,
+        fallback: t.chat.fallback,
+        fallbackHref: waLink(t.wa.hero),
+        error: t.chat.error,
+        errorCta: t.chat.errorCta,
+        typing: t.chat.typing,
+        open: t.chat.open,
+        close: t.chat.close,
+      })}
+    />
 
     <script>
-      // Theme toggle — persisted, defaults to dark.
+      import { initChat } from '../scripts/chat';
+      initChat();
+      // Theme toggle — persisted, defaults to light.
       const root = document.documentElement;
-      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
           root.dataset.theme = next;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', next === 'dark' ? '#0e0e0d' : '#f5f0e6');
+          btn.classList.remove('theme-pop');
+          void btn.offsetWidth;
+          btn.classList.add('theme-pop');
           try {
             localStorage.setItem('theme', next);
           } catch {}
         });
+        btn.addEventListener('animationend', () => btn.classList.remove('theme-pop'));
       });
 
-      // Scroll reveal — IntersectionObserver, with a no-JS-API fallback.
-      // .reveal-late opts out: the owning section runs its own observer with a
-      // later trigger (negative bottom rootMargin).
-      const els = document.querySelectorAll<HTMLElement>('.reveal:not(.reveal-late)');
-      if (!('IntersectionObserver' in window)) {
-        els.forEach((el) => el.classList.add('in'));
-      } else {
+      // Full-screen mobile navigation.
+      const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const mobileNav = document.getElementById('mobile-nav');
+      const labelOpen = menuToggle?.dataset.labelOpen ?? '';
+      const labelClose = menuToggle?.dataset.labelClose ?? '';
+      const setMenu = (open: boolean) => {
+        if (!menuToggle || !mobileNav) return;
+        mobileNav.hidden = !open;
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? labelClose : labelOpen);
+        document.body.classList.toggle('menu-open', open);
+      };
+      menuToggle?.addEventListener('click', () => setMenu(mobileNav?.hidden ?? true));
+      mobileNav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+      addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobileNav && !mobileNav.hidden) {
+          setMenu(false);
+          menuToggle?.focus();
+        }
+      });
+      matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+        if (event.matches) setMenu(false);
+      });
+
+      // Scroll progress bar, hero decor parallax.
+      const decoEl = document.querySelector<HTMLElement>('.hero-deco');
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let scrollTicking = false;
+      const updateScroll = () => {
+        scrollTicking = false;
+        const y = scrollY;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+        root.style.setProperty('--scroll-progress', String(p));
+        if (decoEl && !reduceMotion.matches) {
+          decoEl.style.translate = `0 ${Math.min(8, y * 0.04)}px`;
+        }
+      };
+      const onScroll = () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(updateScroll);
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll, { passive: true });
+      updateScroll();
+
+      // Scroll reveal — opacity/translate only, one observer.
+      const revealTargets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (revealTargets.length && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('in');
-                io.unobserve(entry.target);
-              }
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
             }
           },
-          { threshold: 0.12 },
+          { threshold: 0.05, rootMargin: '0px 0px -8% 0px' },
         );
-        els.forEach((el) => io.observe(el));
+        revealTargets.forEach((el) => io.observe(el));
+      } else {
+        revealTargets.forEach((el) => el.classList.add('in'));
       }
     </script>
   </body>
