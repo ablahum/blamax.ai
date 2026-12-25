@@ -1,0 +1,52 @@
+---
+import type { Dict } from '../i18n/en';
+import { iconFor } from '../icons';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+
+// Shuffle once per build so the list order is not fixed. ponytail: sort-random is
+// fine for a visual list; swap to Fisher-Yates if distribution ever matters.
+const shuffle = <T,>(list: T[]) => [...list].sort(() => Math.random() - 0.5);
+---
+
+<section id="offers" class="section-alt scroll-mt-20">
+  <div class="wrap py-16 md:py-24">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-0">
+      <div class="lg:col-span-6 lg:mr-6">
+        <h2 class="display max-w-3xl text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.services.offersTitle.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+        <p class="muted mt-4 max-w-2xl" data-reveal style="--reveal-delay: 60ms">{t.services.offersIntro}</p>
+
+        <div class="offers-list mt-10">
+          {
+            t.services.offers.map((offer, i) => (
+              <details class="offer" name="offers" open={i === 0} data-reveal style={`--reveal-delay: ${i * 50}ms`}>
+                <summary>
+                  <span class="display offer-title">{offer.line}</span>
+                </summary>
+                <div class="offer-body">
+                  <p class="offer-desc">{offer.desc}</p>
+                  <div class="offer-services">
+                    <p class="offer-items-label">{t.services.offersServicesLabel}</p>
+                    <ul class="offer-items">
+                      {shuffle(offer.items).map((item) => (
+                        <li>
+                          <img class="marquee-icon" src={iconFor(item)} alt="" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+      <div class="offer-side lg:col-span-6" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>

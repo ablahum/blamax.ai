@@ -1,0 +1,17 @@
+---
+import type { Dict } from '../i18n/en';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="motto" class="relative scroll-mt-20">
+  <div class="wrap py-16 md:py-24">
+    <p class="display mx-auto max-w-5xl text-center text-[clamp(1.5rem,4vw,3rem)] leading-tight" data-reveal>
+      {t.motto.text.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}
+    </p>
+  </div>
+</section>

@@ -24,27 +24,23 @@ const { chat } = Astro.props;
         <p class="mono truncate text-xs font-bold uppercase tracking-widest">{chat.title}</p>
       </div>
       <button type="button" class="btn btn-sm flex-none" data-chat-close aria-label={chat.close}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
           <path d="M18 6 6 18M6 6l12 12"></path>
         </svg>
       </button>
     </header>
     <div class="chat-msgs" aria-live="polite" role="log"></div>
     <form class="chat-foot p-3">
-      <div class="chat-suggest">
-        {chat.suggestions.map((suggestion) => (
-          <button type="button" class="chat-suggest-btn" data-suggestion={suggestion}>{suggestion}</button>
-        ))}
-      </div>
+      <div class="chat-suggest"></div>
       <div class="flex gap-2">
-        <input
-          type="text"
-          class="frame min-h-11 min-w-0 flex-1 px-3 py-2 text-base"
+        <textarea
+          rows="1"
+          class="frame min-h-11 min-w-0 flex-1 resize-none px-3 py-2 text-base"
           placeholder={chat.placeholder}
           aria-label={chat.placeholder}
           autocomplete="off"
           maxlength="1000"
-        />
+        ></textarea>
         <button type="submit" class="btn btn-primary btn-sm flex-none" aria-label={chat.send} data-chat-send>
           <span aria-hidden="true">→</span>
         </button>
@@ -69,8 +65,8 @@ const { chat } = Astro.props;
 <style is:global>
   #chatbot {
     transition:
-      opacity 0.25s ease,
-      translate 0.25s ease,
+      opacity 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
       visibility 0s;
   }
   #chatbot.chat-hide {
@@ -79,8 +75,8 @@ const { chat } = Astro.props;
     pointer-events: none;
     translate: 0 0.75rem;
     transition:
-      opacity 0.25s ease,
-      translate 0.25s ease,
+      opacity 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
       visibility 0s 0.25s;
   }
 
@@ -98,28 +94,26 @@ const { chat } = Astro.props;
     padding: 0.25rem 0.45rem;
     font-size: 0.56rem;
   }
-  #chat-panel [data-chat-send] > span {
-    font-size: 1.15rem;
-    font-weight: 900;
-    line-height: 1;
-    translate: none;
-  }
-  #chat-panel input.frame {
+  #chat-panel textarea.frame {
     box-shadow: 0 0 0 0 var(--accent);
+    max-height: 6.5rem;
     transition:
-      border-color 0.16s ease,
-      box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
-      translate 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+      border-color 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.12s cubic-bezier(0.2, 0.7, 0.2, 1),
+      translate 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  #chat-panel input.frame:focus {
+  #chat-panel textarea.frame:focus {
     outline: none;
     border-color: var(--ink);
     box-shadow: 4px 4px 0 0 var(--accent);
     translate: -2px -2px;
   }
   @media (prefers-reduced-motion: reduce) {
-    #chat-panel input.frame {
+    #chat-panel textarea.frame {
       transition: none;
+    }
+    #chat-panel textarea.frame:focus {
+      translate: none;
     }
   }
   #chat-panel {
@@ -133,7 +127,7 @@ const { chat } = Astro.props;
   }
   #chatbot.chat-open #chat-panel {
     display: flex;
-    animation: chat-pop 0.18s ease;
+    animation: chat-pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   #chat-fab {
@@ -196,11 +190,11 @@ const { chat } = Astro.props;
   @keyframes chat-pop {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      translate: 0 8px;
     }
     to {
       opacity: 1;
-      transform: none;
+      translate: 0 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {

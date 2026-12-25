@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, waLink, N8N_CHAT_URL, EMAIL, WA_DISPLAY } from '../config';
+import { SITE, waLink, WA_NUMBER, N8N_CHAT_URL, EMAIL, WA_DISPLAY } from '../config';
 import Chatbot from '../components/Chatbot.astro';
 import type { Dict } from '../i18n/en';
 import type { Locale } from '../i18n';
@@ -90,10 +90,9 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
       type="application/json"
       set:html={JSON.stringify({
         webhook: N8N_CHAT_URL,
+        waNumber: WA_NUMBER,
         locale,
-        questions: t.hero.chat.questions,
-        answers: t.hero.chat.answers,
-        closer: t.hero.chat.msgs[2],
+        consult: t.chat.consult,
         rules: t.chat.rules,
         fallback: t.chat.fallback,
         fallbackHref: waLink(t.wa.hero),
@@ -107,7 +106,11 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
 
     <script>
       import { initChat } from '../scripts/chat';
-      initChat();
+      try {
+        initChat();
+      } catch (err) {
+        console.error(err);
+      }
       // Theme toggle — persisted, defaults to light.
       const root = document.documentElement;
       document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
@@ -116,9 +119,11 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
           root.dataset.theme = next;
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', next === 'dark' ? '#0e0e0d' : '#f5f0e6');
-          btn.classList.remove('theme-pop');
-          void btn.offsetWidth;
-          btn.classList.add('theme-pop');
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            btn.classList.remove('theme-pop');
+            void btn.offsetWidth;
+            btn.classList.add('theme-pop');
+          }
           try {
             localStorage.setItem('theme', next);
           } catch {}
@@ -150,9 +155,7 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
         if (event.matches) setMenu(false);
       });
 
-      // Scroll progress bar, hero decor parallax.
-      const decoEl = document.querySelector<HTMLElement>('.hero-deco');
-      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      // Scroll progress bar.
       let scrollTicking = false;
       const updateScroll = () => {
         scrollTicking = false;
@@ -160,9 +163,6 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
         const max = document.documentElement.scrollHeight - innerHeight;
         const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
         root.style.setProperty('--scroll-progress', String(p));
-        if (decoEl && !reduceMotion.matches) {
-          decoEl.style.translate = `0 ${Math.min(8, y * 0.04)}px`;
-        }
       };
       const onScroll = () => {
         if (scrollTicking) return;
@@ -171,11 +171,20 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
       };
       addEventListener('scroll', onScroll, { passive: true });
       addEventListener('resize', onScroll, { passive: true });
+      addEventListener('load', onScroll);
+      document.fonts?.ready.then(onScroll);
+      document.addEventListener('toggle', onScroll, true);
+      document.addEventListener('transitionend', onScroll, true);
       updateScroll();
-
-      // Scroll reveal — opacity/translate only, one observer.
-      const revealTargets = document.querySelectorAll<HTMLElement>('[data-reveal]');
-      if (revealTargets.length && 'IntersectionObserver' in window) {
+    </script>
+    <script is:inline>
+      (() => {
+        const targets = document.querySelectorAll('[data-reveal]');
+        if (!targets.length) return;
+        if (!('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('in'));
+          return;
+        }
         const io = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -184,12 +193,10 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
               io.unobserve(entry.target);
             }
           },
-          { threshold: 0.05, rootMargin: '0px 0px -8% 0px' },
+          { threshold: 0.01, rootMargin: '0px 0px 2% 0px' },
         );
-        revealTargets.forEach((el) => io.observe(el));
-      } else {
-        revealTargets.forEach((el) => el.classList.add('in'));
-      }
+        targets.forEach((el) => io.observe(el));
+      })();
     </script>
   </body>
 </html>

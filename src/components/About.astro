@@ -10,18 +10,74 @@ const { t } = Astro.props;
 
 <section id="about" class="section-shell scroll-mt-20">
   <div class="wrap py-16 md:py-24">
-    <h2 class="display mt-5 max-w-3xl text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.about.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
-    <p class="muted mt-5 max-w-3xl leading-relaxed" data-reveal style="--reveal-delay: 60ms">{t.about.intro}</p>
+    <h2 class="display max-w-3xl text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.about.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+    <p class="muted mt-4 max-w-3xl leading-relaxed" data-reveal style="--reveal-delay: 60ms">{t.about.intro}</p>
 
-    <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {
-        t.about.facts.map((fact, i) => (
-          <div class="fact" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
-            <p class="fact-label">{fact.label}</p>
-            <p class="mt-2 text-lg font-semibold leading-snug">{fact.value}</p>
-          </div>
-        ))
-      }
+    <dl class="card about-facts mt-10">
+      <div class="about-row" data-reveal>
+        <dt class="fact-label">{t.about.facts[0].label}</dt>
+        <dd class="mt-2 text-lg font-semibold leading-snug">{t.about.facts[0].value}</dd>
+      </div>
+      <div class="about-row" data-reveal style="--reveal-delay: 70ms">
+        {
+          t.about.facts.slice(1).map((fact, i) => (
+            <div class={i > 0 ? 'mt-4' : ''}>
+              <dt class="fact-label">{fact.label}</dt>
+              <dd class="mono mt-1 text-base font-bold leading-relaxed break-words">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </div>
+    </dl>
+
+    <div class="mt-16">
+      <h3 class="display max-w-2xl text-[clamp(1.5rem,3vw,2.25rem)]" data-reveal>{t.about.work.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h3>
+      <p class="muted mt-3 max-w-2xl leading-relaxed" data-reveal style="--reveal-delay: 60ms">{t.about.work.intro}</p>
+      <ol class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {
+          t.about.work.steps.map((step, i) => (
+            <li class="card work-step p-6" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+              <span class="step-num">{String(i + 1).padStart(2, '0')}</span>
+              <h4 class="display mt-4 text-2xl">{step.name}</h4>
+              <p class="fact-label mt-2">{step.caption}</p>
+              {i < t.about.work.steps.length - 1 && <span class="work-arrow" aria-hidden="true"></span>}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="mt-16">
+      <div class="flex flex-wrap items-center gap-3" data-reveal>
+        <h3 class="display max-w-2xl text-[clamp(1.5rem,3vw,2.25rem)]">{t.about.testimonialsTitle}</h3>
+        <span class="chip">{t.about.testimonialsNote}</span>
+      </div>
+      <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+        {
+          t.about.testimonials.map((item, i) => (
+            <figure class="testimonial" data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+              <blockquote class="testimonial-quote"><q>{item.quote}</q></blockquote>
+              <figcaption class="fact-label mt-3">
+                {item.name} · {item.role}
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-16">
+      <h3 class="display max-w-2xl text-[clamp(1.5rem,3vw,2.25rem)]" data-reveal>{t.about.faqTitle}</h3>
+      <div class="about-faq mt-6">
+        {
+          t.about.faq.map((item, i) => (
+            <details class="faq-item" data-reveal style={`--reveal-delay: ${i * 50}ms`}>
+              <summary>{item.q}</summary>
+              <p class="muted leading-relaxed">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
