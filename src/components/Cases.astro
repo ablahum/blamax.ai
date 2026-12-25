@@ -8,11 +8,137 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<!-- Hidden from the page until real case studies exist (no placeholder cards).
-     Kept for later reuse; not imported by the index pages. -->
-<section id="work" class="section-shell scroll-mt-20">
+<section id="work" class="section-alt scroll-mt-20">
   <div class="wrap py-16 md:py-24">
-    <h2 class="display max-w-3xl text-[clamp(2rem,5vw,3.75rem)]">{t.cases.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
-    <p class="muted mt-6 max-w-2xl leading-relaxed">{t.cases.note}</p>
+    <h2 class="display max-w-3xl text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.cases.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+
+    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+      {
+        t.cases.items.map((item, i) => (
+          <article class="card card-tint flex flex-col p-6" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+            <h3 class="display text-[clamp(1.5rem,2.5vw,2rem)]">{item.title}</h3>
+            <p class="mono mt-4 text-xs font-bold uppercase tracking-wider">{item.line}</p>
+            <p class="case-desc mt-4 leading-relaxed">{item.desc}</p>
+            <div class="mt-auto flex flex-wrap gap-2 pt-6">
+              <button
+                type="button"
+                class="btn"
+                data-case={i}
+                aria-haspopup="dialog"
+              >
+                {t.cases.viewLabel}
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+        ))
+      }
+    </div>
   </div>
+
+  <dialog id="case-dialog" class="service-dialog" aria-labelledby="cd-title">
+    <div class="sd-top">
+      <p id="cd-sector" class="sd-kicker"></p>
+      <button type="button" class="btn btn-sm btn-icon sd-close" aria-label={t.services.closeLabel}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="sd-inner">
+      <h3 id="cd-title" class="display text-3xl"></h3>
+      <p id="cd-line" class="mono text-xs font-bold uppercase tracking-wider"></p>
+      <p id="cd-desc" class="text-sm leading-relaxed"></p>
+      <div class="sd-flow">
+        <section class="sd-step">
+          <div class="sd-step-head">
+            <p class="sd-label sd-label-problem">{t.cases.labels.problem}</p>
+          </div>
+          <p id="cd-problem" class="text-sm leading-relaxed"></p>
+        </section>
+        <section class="sd-step">
+          <div class="sd-step-head">
+            <p class="sd-label sd-label-solution">{t.cases.labels.solution}</p>
+          </div>
+          <p id="cd-solution" class="text-sm leading-relaxed"></p>
+        </section>
+        <section class="sd-step">
+          <div class="sd-step-head">
+            <p class="sd-label sd-label-goals">{t.cases.labels.outcome}</p>
+          </div>
+          <p id="cd-outcome" class="text-sm leading-relaxed"></p>
+        </section>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a id="cd-site" class="btn btn-primary flex-1 basis-36" target="_blank" rel="noopener">
+          {t.cases.siteLabel}
+          <span class="btn-arrow btn-arrow--ne" aria-hidden="true">→</span>
+        </a>
+        <a id="cd-study" class="btn btn-primary flex-1 basis-36" target="_blank" rel="noopener" hidden>
+          {t.cases.studyLabel}
+          <span class="btn-arrow btn-arrow--ne" aria-hidden="true">→</span>
+        </a>
+        <a id="cd-github" class="btn btn-primary flex-1 basis-36" target="_blank" rel="noopener" hidden>
+          {t.cases.githubLabel}
+          <span class="btn-arrow btn-arrow--ne" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="case-data" set:html={JSON.stringify(t.cases.items)}></script>
+  <script>
+    const dataEl = document.getElementById('case-data');
+    const dialog = document.getElementById('case-dialog') as HTMLDialogElement | null;
+    if (dataEl && dialog) {
+      const data = JSON.parse(dataEl.textContent || '[]') as {
+        sector: string;
+        title: string;
+        line: string;
+        desc: string;
+        url: string;
+        studyUrl?: string;
+        githubUrl?: string;
+        problem: string;
+        solution: string;
+        outcome: string;
+      }[];
+      const setText = (id: string, text: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const item = data[Number(button.dataset.case)];
+          if (!item) return;
+          setText('cd-sector', item.sector);
+          setText('cd-title', item.title);
+          setText('cd-line', item.line);
+          setText('cd-desc', item.desc);
+          setText('cd-problem', item.problem);
+          setText('cd-solution', item.solution);
+          setText('cd-outcome', item.outcome);
+          for (const [id, url] of [
+            ['cd-site', item.url],
+            ['cd-study', item.studyUrl],
+            ['cd-github', item.githubUrl],
+          ] as const) {
+            const link = document.getElementById(id) as HTMLAnchorElement | null;
+            if (!link) continue;
+            link.hidden = !url;
+            if (url) link.href = url;
+          }
+          document.documentElement.style.overflow = 'hidden';
+          dialog.showModal();
+        });
+      });
+      dialog.querySelector('.sd-close')?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        document.documentElement.style.overflow = '';
+      });
+    }
+  </script>
 </section>

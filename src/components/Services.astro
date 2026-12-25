@@ -8,59 +8,16 @@ interface Props {
 
 const { t } = Astro.props;
 
-// Chip icons, same set as the marquee. Keyed by item text because pillar items
+// Chip icons for service items, from public/icons/marquee/. Keyed by item text because pillar items
 // stay plain strings (Contact uses them as checkbox values). Service names stay
 // in English in both locales.
-const icons: Record<string, string> = {
-  'Automation Workflow': 'workflow',
-  'Agentic AI': 'ai-agent',
-  'Deep Research': 'deep-research',
-  'RAG Pipeline': 'rag-pipeline',
-  'Multimodal Content Generation': 'content-generation',
-  'Human-in-the-Loop Review': 'human-review',
-  'AI Input Filter': 'ai-filter',
-  'Data Extraction & OCR': 'document-processing',
-  'Company Profile': 'company-profile',
-  'Landing Page': 'landing-page',
-  'E-commerce': 'ecommerce',
-  CMS: 'cms',
-  'Booking System': 'booking',
-  CRM: 'crm',
-  'Payment Gateway': 'payment',
-  'API Integration': 'api-integration',
-  Dashboard: 'dashboard',
-  'Custom Web App': 'custom-web-app',
-  'SSO & Access Control': 'sso',
-  'Website Migration': 'website-migration',
-  'ERP / POS Integration': 'erp-pos',
-  'Business Analysis & Planning': 'business-analysis',
-  'Audit & Consulting': 'audit',
-  'Security Hardening': 'security',
-  'Monitoring & Maintenance': 'monitoring',
-  'Backup & Restore': 'backup',
-  'Business Development': 'business-development',
-  'Monthly Reporting': 'reporting',
-  'Training & Handover': 'training',
-  'Cloud & AI Cost Monitoring': 'cost-monitoring',
-  SEO: 'seo',
-  'Local SEO': 'local-seo',
-  'AEO & GEO': 'ai-search',
-  'Meta, TikTok & Google Ads': 'ads',
-  'Social Media Management': 'social-media',
-  'Pixel & Conversion Tracking': 'tracking',
-  'Campaign Reporting': 'ads-reporting',
-  'SWOT & POAC Analysis': 'swot',
-  'A/B Testing': 'ab-testing',
-  'Keyword Research': 'keyword-research',
-  'Conversion Optimization (CRO)': 'cro',
-  'Email & WhatsApp Marketing': 'email-marketing',
-  'Content Strategy': 'content-strategy',
-  'Reputation Management': 'reputation',
-  'Marketplace Ads': 'marketplace-ads',
-};
-const iconFor = (item: string) => `/icons/marquee/${icons[item] ?? 'ai'}.svg`;
+import { iconFor } from '../icons';
+// Duration scales with estimated row width so all four marquees move at the same speed.
+// Approx. rem width = chars * 0.5 + items * 3 (padding/icon/gap); target speed 2.7rem/s.
+const marqueeDuration = (items: string[]) =>
+  Math.max(20, Math.round((items.join('').length * 0.5 + items.length * 3) / 2.7));
 
-type Detail = { summary: string; problem: string; solution: string; goals: string[] };
+type Detail = { summary: string; problem: string; solution: string[]; goals: string[] };
 const details = t.services.details as Record<string, Detail>;
 const serviceData = Object.fromEntries(
   t.services.pillars.flatMap((pillar) =>
@@ -72,39 +29,48 @@ const serviceData = Object.fromEntries(
 );
 ---
 
-<section id="services" class="section-shell scroll-mt-20">
-  <div class="wrap py-16 md:py-24">
-    <h2 class="display max-w-3xl text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.services.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
-    <p class="muted mt-4 max-w-2xl" data-reveal style="--reveal-delay: 60ms">{t.services.intro}</p>
+<section id="services" class="section-alt scroll-mt-20">
+  <div class="wrap pt-10">
+    <h2 class="display mx-auto max-w-3xl text-center text-[clamp(2rem,5vw,3.75rem)]" data-reveal>{t.services.title.split('**').map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</h2>
+  </div>
 
-    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-      {
-        t.services.pillars.map((pillar, i) => (
-          <article class="card card-tint flex flex-col p-6" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+  <div class="service-marquee-list" data-reveal style="--reveal-delay: 140ms">
+    {
+      t.services.pillars.map((pillar) => (
+        <div class="service-marquee" data-service-marquee>
+          <div class="service-marquee-head">
             <h3 class="display text-3xl">{pillar.name}</h3>
-
-            <p class="muted mt-3 text-sm leading-relaxed">{pillar.desc}</p>
-
-            <ul class="mt-5 flex flex-wrap gap-2">
-              {pillar.items.map((item) => (
-                <li>
-                  <button type="button" class="frame service-chip" data-service={item} aria-haspopup="dialog">
-                    <img class="marquee-icon" src={iconFor(item)} alt="" />
-                    {item}
-                  </button>
-                </li>
+            <p class="mt-1 max-w-3xl text-sm leading-relaxed">{pillar.desc}</p>
+          </div>
+          <div class="service-marquee-view">
+            <div class="service-marquee-track" style={`--marquee-duration: ${marqueeDuration(pillar.items) * 2}s`}>
+              {[0, 1, 2, 3].map((copy) => (
+                <ul class="service-marquee-group" aria-hidden={copy > 0 ? 'true' : undefined}>
+                  {pillar.items.map((item) => (
+                    <li>
+                      <button type="button" class="frame service-chip" data-service={item} aria-haspopup="dialog" tabindex={copy > 0 ? '-1' : undefined}>
+                        <img class="marquee-icon" src={iconFor(item)} alt="" />
+                        {item}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               ))}
-            </ul>
-          </article>
-        ))
-      }
-    </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
   </div>
 
   <dialog id="service-dialog" class="service-dialog" aria-labelledby="sd-title" data-wa={WA_NUMBER} data-wa-hi={t.wa.service}>
     <div class="sd-top">
       <p id="sd-category" class="sd-kicker"></p>
-      <button type="button" class="btn btn-sm btn-icon sd-close" aria-label={t.services.closeLabel}>×</button>
+      <button type="button" class="btn btn-sm btn-icon sd-close" aria-label={t.services.closeLabel}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
     </div>
     <div class="sd-inner">
       <div class="sd-title-row">
@@ -123,7 +89,7 @@ const serviceData = Object.fromEntries(
           <div class="sd-step-head">
             <p class="sd-label sd-label-solution">{t.services.solutionLabel}</p>
           </div>
-          <p id="sd-solution" class="text-sm leading-relaxed"></p>
+          <ul id="sd-solution" class="sd-goals-list"></ul>
         </section>
         <section class="sd-step">
           <div class="sd-step-head">
@@ -145,11 +111,23 @@ const serviceData = Object.fromEntries(
     if (dataEl && dialog) {
       const data = JSON.parse(dataEl.textContent || '{}') as Record<
         string,
-        { category: string; icon: string; summary: string; problem: string; solution: string; goals: string[] }
+        { category: string; icon: string; summary: string; problem: string; solution: string[]; goals: string[] }
       >;
       const setText = (id: string, text: string) => {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
+      };
+      const setList = (id: string, items: string[]) => {
+        const list = document.getElementById(id);
+        if (list) {
+          list.replaceChildren(
+            ...items.map((item) => {
+              const li = document.createElement('li');
+              li.textContent = item;
+              return li;
+            }),
+          );
+        }
       };
       document.querySelectorAll<HTMLButtonElement>('[data-service]').forEach((button) => {
         button.addEventListener('click', () => {
@@ -160,19 +138,10 @@ const serviceData = Object.fromEntries(
           setText('sd-title', item);
           setText('sd-summary', d.summary);
           setText('sd-problem', d.problem);
-          setText('sd-solution', d.solution);
           const icon = document.getElementById('sd-icon') as HTMLImageElement | null;
           if (icon) icon.src = d.icon;
-          const goals = document.getElementById('sd-goals');
-          if (goals) {
-            goals.replaceChildren(
-              ...d.goals.map((goal) => {
-                const li = document.createElement('li');
-                li.textContent = goal;
-                return li;
-              }),
-            );
-          }
+          setList('sd-solution', d.solution);
+          setList('sd-goals', d.goals);
           const cta = document.getElementById('sd-cta') as HTMLAnchorElement | null;
           if (cta) {
             const wa = dialog.dataset.wa || '';
