@@ -573,6 +573,28 @@ export const en = {
         solution: 'Readocs uses LangChain, RAG, and Pinecone to retrieve relevant document sections and answer questions from them.',
         outcome: 'Answers to document questions can be found without reading the full file.',
       },
+      {
+        title: 'A Web Application to Streamline Internal Operations',
+        line: 'Bisdev',
+        desc: 'A web application built to streamline internal operations, bringing day-to-day operational work into one connected app.',
+        url: '',
+        studyUrl:
+          'https://medium.com/@ablahum/bisdev-a-web-application-to-streamline-internal-operations-a-case-study-144c7dbfb9ea',
+        problem: 'Internal operations are scattered across separate tools and manual steps.',
+        solution: 'Bisdev brings internal operational work into a single web application.',
+        outcome: 'Internal operations can run through one streamlined web app.',
+      },
+      {
+        title: 'Developing an Internal LMS for Thousands of Students',
+        line: 'Edulab',
+        desc: 'An internal learning management system built for thousands of students, covering classes and learning materials in one place.',
+        url: '',
+        studyUrl:
+          'https://medium.com/@ablahum/building-myedulab-developing-an-internal-lms-for-thousands-of-students-dc11130d7c5d',
+        problem: 'Thousands of students need one internal system for classes and learning materials.',
+        solution: 'Edulab develops an internal LMS that handles students, classes, and learning materials in one place.',
+        outcome: 'An internal LMS serves thousands of students from a single platform.',
+      },
     ],
   },
   about: {

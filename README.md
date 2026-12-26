@@ -14,7 +14,7 @@ npm run build    # static output in dist/
 
 - `src/config.ts` — WhatsApp number, email, site URL, `waLink()` helper, chat webhook
 - `src/i18n/` — `en.ts` (source of truth, exports the `Dict` type), `id.ts` (must match it; `tsc --noEmit` enforces), `index.ts`
-- `src/pages/index.astro` — English (`/`), `src/pages/id/index.astro` — Indonesian (`/id/`)
+- `src/pages/index.astro` — Indonesian (`/`), `src/pages/en/index.astro` — English (`/en/`)
 - `src/components/` — one component per section
 - `src/styles/global.css` — pure neo-brutalist tokens and primitives (light paper default, dark via `[data-theme="dark"]`)
 
