@@ -7,8 +7,8 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://mikir.ai',
   i18n: {
-    locales: ['en', 'id'],
-    defaultLocale: 'en',
+    locales: ['id', 'en'],
+    defaultLocale: 'id',
     routing: { prefixDefaultLocale: false },
   },
   integrations: [sitemap()],

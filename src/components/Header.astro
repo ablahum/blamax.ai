@@ -11,14 +11,13 @@ interface Props {
 }
 
 const { locale, t, langSwitch, langHref } = Astro.props;
-const homeHref = locale === 'en' ? '/' : '/id/';
+const homeHref = locale === 'id' ? '/' : '/en/';
 ---
 
 <header class="site-header sticky top-0 z-50">
   <div class="wrap flex min-h-[3.75rem] items-center justify-between gap-3 py-2">
     <a href={homeHref} class="brand" aria-label="Mikir.ai">
-      <img class="brand-logo brand-logo--light" src="/logo/mikir-ai-light.svg" width="167" height="51" alt="" />
-      <img class="brand-logo brand-logo--dark" src="/logo/mikir-ai-dark.svg" width="167" height="51" alt="" />
+      <img class="brand-logo" src="/logo/mikir-ai-m.svg" width="51" height="51" alt="" />
     </a>
 
     <nav class="hidden items-center gap-2 lg:flex" aria-label={t.nav.mainLabel}>
@@ -33,7 +32,7 @@ const homeHref = locale === 'en' ? '/' : '/id/';
       <button
         type="button"
         data-theme-toggle
-        class="theme-toggle btn btn-primary btn-sm btn-icon flex h-11 w-11 items-center justify-center"
+        class="theme-toggle nav-link nav-icon"
         aria-label={t.nav.theme}
         title={t.nav.theme}
       >
@@ -47,7 +46,7 @@ const homeHref = locale === 'en' ? '/' : '/id/';
       </button>
       <a
         href={langHref}
-        class="btn btn-primary btn-sm btn-icon flex h-11 w-11 items-center justify-center"
+        class="nav-link nav-icon"
         aria-label={langSwitch}
         title={langSwitch}
       >
@@ -58,7 +57,7 @@ const homeHref = locale === 'en' ? '/' : '/id/';
         data-menu-toggle
         data-label-open={t.nav.menu}
         data-label-close={t.nav.closeMenu}
-        class="menu-toggle btn btn-primary btn-sm btn-icon h-11 w-11 items-center justify-center"
+        class="menu-toggle nav-link nav-icon"
         aria-expanded="false"
         aria-controls="mobile-nav"
         aria-label={t.nav.menu}

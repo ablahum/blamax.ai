@@ -12,11 +12,11 @@ import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import { getDict } from '../i18n';
 
-const t = getDict('en');
+const t = getDict('id');
 ---
 
-<Layout locale="en" t={t} title={t.meta.title} description={t.meta.description}>
-  <Header locale="en" t={t} langSwitch={t.footer.langLabel} langHref="/id/" />
+<Layout locale="id" t={t} title={t.meta.title} description={t.meta.description}>
+  <Header locale="id" t={t} langSwitch={t.footer.langLabel} langHref="/en/" />
   <main id="main">
     <Hero t={t} />
     <Offers t={t} />
@@ -29,5 +29,5 @@ const t = getDict('en');
     <About t={t} />
     <Contact t={t} />
   </main>
-  <Footer locale="en" t={t} langLabel={t.footer.langLabel} langHref="/id/" />
+  <Footer locale="id" t={t} langLabel={t.footer.langLabel} langHref="/en/" />
 </Layout>

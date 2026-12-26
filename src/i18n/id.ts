@@ -556,7 +556,7 @@ export const id: Dict = {
       {
         title: 'Integrasi Payment Gateway pada Aplikasi Point of Sales',
         line: 'Quickie',
-        desc: 'Aplikasi point of sale web pribadi yang dibangun dengan Next.js, terhubung ke payment gateway Xendit agar transaksi bisa menerima pembayaran melaluinya.',
+        desc: 'Aplikasi point of sales yang dibangun dengan Next.js, terhubung ke payment gateway Xendit agar transaksi bisa menerima pembayaran melaluinya.',
         url: 'https://quickie-ablahum.vercel.app/',
         studyUrl:
           'https://medium.com/@ablahum/my-experience-integrating-xendit-payment-gateway-into-a-personal-pos-web-app-built-with-next-js-5ab27f90fb8e',
@@ -574,6 +574,28 @@ export const id: Dict = {
         problem: 'Mencari jawaban di dalam dokumen panjang butuh waktu dan sering berarti harus membaca seluruh file.',
         solution: 'Readocs memakai LangChain, RAG, dan Pinecone untuk mengambil bagian dokumen yang relevan lalu menjawab pertanyaan dari bagian itu.',
         outcome: 'Jawaban atas pertanyaan dokumen bisa ditemukan tanpa membaca seluruh file.',
+      },
+      {
+        title: 'Aplikasi Web untuk Merampingkan Operasional Internal',
+        line: 'Bisdev',
+        desc: 'Aplikasi web yang dibangun untuk merampingkan operasional internal, menyatukan pekerjaan operasional harian dalam satu aplikasi yang terhubung.',
+        url: '',
+        studyUrl:
+          'https://medium.com/@ablahum/bisdev-a-web-application-to-streamline-internal-operations-a-case-study-144c7dbfb9ea',
+        problem: 'Operasional internal tersebar di berbagai tools dan langkah manual yang terpisah.',
+        solution: 'Bisdev menyatukan pekerjaan operasional internal dalam satu aplikasi web.',
+        outcome: 'Operasional internal bisa berjalan melalui satu aplikasi web yang terintegrasi.',
+      },
+      {
+        title: 'Pengembangan LMS Internal untuk Ribuan Siswa',
+        line: 'Edulab',
+        desc: 'Learning management system internal yang dibangun untuk ribuan siswa, mencakup kelas, penjadwalan belajar, tes akademik dan try out, dan materi pembelajaran dalam satu tempat.',
+        url: '',
+        studyUrl:
+          'https://medium.com/@ablahum/building-myedulab-developing-an-internal-lms-for-thousands-of-students-dc11130d7c5d',
+        problem: 'Ribuan siswa butuh satu sistem internal untuk kelas dan materi pembelajaran.',
+        solution: 'Edulab membangun LMS internal yang menangani siswa, kelas, dan materi pembelajaran dalam satu tempat.',
+        outcome: 'LMS internal melayani ribuan siswa dari satu platform.',
       },
     ],
   },

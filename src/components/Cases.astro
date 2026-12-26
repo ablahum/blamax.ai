@@ -27,7 +27,6 @@ const { t } = Astro.props;
                 aria-haspopup="dialog"
               >
                 {t.cases.viewLabel}
-                <span class="btn-arrow" aria-hidden="true">→</span>
               </button>
             </div>
           </article>
@@ -140,5 +139,21 @@ const { t } = Astro.props;
         document.documentElement.style.overflow = '';
       });
     }
+
+    const fitCardDesc = () => {
+      document.querySelectorAll<HTMLElement>('#work .card').forEach((card) => {
+        const title = card.querySelector<HTMLElement>('h3');
+        const desc = card.querySelector<HTMLElement>('.case-desc');
+        if (!title || !desc) return;
+        const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+        if (!lineHeight) return;
+        const titleLines = Math.round(title.getBoundingClientRect().height / lineHeight);
+        const lines = Math.max(3, Math.min(6, 8 - titleLines));
+        desc.style.setProperty('--desc-lines', String(lines));
+      });
+    };
+    fitCardDesc();
+    window.addEventListener('resize', fitCardDesc);
+    document.fonts?.ready.then(fitCardDesc);
   </script>
 </section>

@@ -15,7 +15,8 @@ interface Props {
 const { locale, t, title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url);
 const homeUrl = new URL('/', SITE.url);
-const idUrl = new URL('/id/', SITE.url);
+const idUrl = new URL('/', SITE.url);
+const enUrl = new URL('/en/', SITE.url);
 const ogImage = new URL('/og.png', SITE.url);
 const ogLocale = locale === 'en' ? 'en_US' : 'id_ID';
 const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
@@ -33,8 +34,8 @@ const ogLocaleAlt = locale === 'en' ? 'id_ID' : 'en_US';
     <meta name="site-kind" content="software" />
     <meta name="theme-color" content="#f5f0e6" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={homeUrl} />
     <link rel="alternate" hreflang="id" href={idUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="x-default" href={homeUrl} />
     <link rel="alternate" type="application/xml" title="Sitemap" href={new URL('sitemap-index.xml', SITE.url)} />
     <meta property="og:type" content="website" />
